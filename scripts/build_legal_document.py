@@ -3,8 +3,8 @@
 Đầu vào : thư mục có p001.txt ... pNNN.txt (dòng 1 `PRINTED_PAGE: ...`, dòng 2 trống, sau đó mỗi đoạn một dòng).
 Đầu ra  : document.json theo định dạng của app (xem docs/input-format.md), kèm báo cáo bất thường.
 
-    python scripts/build_legal_document.py --pages-dir data/ND254_2026/ocr_pages \
-        --out data/ND254_2026/document.json
+    python scripts/build_legal_document.py --pages-dir database/data/ND254_2026/ocr_pages \
+        --out database/data/ND254_2026/document.json
 
 Nguyên tắc: không đoán. Chỗ nào số thứ tự không khớp (nhảy cóc, lặp, sai ký hiệu) thì script ghi vào báo cáo và
 đặt is_confident=false cho đơn vị đó, KHÔNG tự sửa nội dung. Số hiệu, ngày ban hành, ngày hiệu lực ở dưới lấy

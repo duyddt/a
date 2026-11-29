@@ -420,12 +420,12 @@ def build_nd255(pages_dir: Path, out_path: Path) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pages-dir", type=Path, default=ROOT / "data" / "ND255_2026" / "ocr_pages")
-    parser.add_argument("--out", type=Path, default=ROOT / "data" / "ND255_2026" / "document.json")
+    parser.add_argument("--pages-dir", type=Path, default=ROOT / "database" / "data" / "ND255_2026" / "ocr_pages")
+    parser.add_argument("--out", type=Path, default=ROOT / "database" / "data" / "ND255_2026" / "document.json")
     parser.add_argument("--extract-pdf", action="store_true", help="Trích xuất lại ocr_pages từ source.pdf")
     args = parser.parse_args()
 
-    doc_dir = ROOT / "data" / "ND255_2026"
+    doc_dir = ROOT / "database" / "data" / "ND255_2026"
     raw_pdf = doc_dir / "255_2026_ND-CP_713416.pdf"
     source_pdf = doc_dir / "source.pdf"
 

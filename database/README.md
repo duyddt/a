@@ -5,6 +5,7 @@
 | `create_database.sql` | Tạo role và database trên một PostgreSQL có sẵn, chạy bằng tài khoản `postgres`. Docker Compose không cần tệp này. |
 | `schema.sql` | Dựng sẵn toàn bộ bảng trên DB trống bằng `psql`. Tệp sinh tự động từ `migrations/`, không sửa tay. |
 | `migrations/NNN_*.sql` | Nguồn gốc của schema. Web app tự chạy các tệp chưa áp dụng mỗi lần khởi động và ghi tên vào `schema_migrations`. |
+| `data/<MÃ_VĂN_BẢN>/` | Văn bản mẫu đã soát: `source.pdf`, `document.json`, `ocr_pages/`. Nhập vào DB bằng `python -m app.cli import-dir database/data/<MÃ>` hoặc `AUTO_IMPORT_DIR=database/data`; Docker Compose gắn thư mục này vào `/seed` và tự nhập khi khởi động. Web app cũng so PDF tải lên với các `source.pdf` ở đây (khớp từng byte thì dùng luôn `document.json`, không gọi service AI). Thư mục con `pages/`, `words/` là bộ đệm, không commit. |
 
 ## Tạo database trên server
 

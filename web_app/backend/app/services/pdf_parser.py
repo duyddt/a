@@ -1,6 +1,6 @@
 """Dựng document.json khi người dùng chỉ tải lên PDF (không kèm JSON).
 
-1. PDF trùng TỪNG BYTE với source.pdf của một văn bản mẫu trong data/ thì dùng document.json đã soát của văn bản đó.
+1. PDF trùng TỪNG BYTE với source.pdf của một văn bản mẫu trong database/data/ thì dùng document.json đã soát của văn bản đó.
 2. Ngược lại: gửi PDF tới service AI (ai_services/document_ai, qua app/clients/ai_client.py). Service AI đọc lớp chữ,
    OCR trang scan, tách Điều → Khoản → Điểm, trả document.json kèm toạ độ từng từ của các trang đã OCR.
 3. Service AI không chạy, hoặc không đọc được chữ nào (bản scan, chưa có OCR): từ chối nhập, nêu rõ lý do.
@@ -20,7 +20,7 @@ __all__ = ["auto_build_json_from_pdf", "document_id_from_filename"]
 
 
 def _seed_dir() -> Path:
-    """Thư mục dữ liệu mẫu (biến DATA_DIR trong .env / môi trường; mặc định <dự án>/data)."""
+    """Thư mục dữ liệu mẫu (biến DATA_DIR trong .env / môi trường; mặc định <dự án>/database/data)."""
     from app.config import load_settings
 
     return load_settings().data_dir

@@ -1,6 +1,6 @@
 """Cắt ảnh vùng PDF cho phần Bài tập thực hành của trang hướng dẫn (web_app/frontend/static/guide/).
 
-Mỗi bài lấy một đơn vị của văn bản mẫu trong data/: dựng ảnh trang (services/render_pdf), tìm vùng của đơn vị
+Mỗi bài lấy một đơn vị của văn bản mẫu trong database/data/: dựng ảnh trang (services/render_pdf), tìm vùng của đơn vị
 trên trang như khung tô vàng của màn soát (services/highlight.locate), cắt vùng đó kèm lề rồi ghi WebP vào
 web_app/frontend/static/guide/img/ex-<số>.webp. Bài "blur" làm mờ ảnh cắt để giả bản scan không đọc rõ.
 Chữ OCR đã cài lỗi và đáp án viết tay trong web_app/frontend/static/guide/data.js; danh sách đơn vị ở EXERCISES phải khớp.
@@ -52,7 +52,7 @@ def next_unit_id(loaded, unit_id: str) -> str:
 
 
 def main() -> int:
-    store = DocumentStore(ROOT / "data")
+    store = DocumentStore(ROOT / "database" / "data")
     OUT.mkdir(parents=True, exist_ok=True)
     for number, document_id, unit_id, effect in EXERCISES:
         loaded = store.get(document_id)

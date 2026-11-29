@@ -1,7 +1,7 @@
 """Nhập văn bản từ dòng lệnh.
 
     python -m app.cli import --pdf source.pdf --json document.json [--replace]
-    python -m app.cli import-dir data/ND254_2026 [--replace]
+    python -m app.cli import-dir database/data/ND254_2026 [--replace]
     python -m app.cli import-all data [--replace]
     python -m app.cli import-pdfs ../data/sources [--replace]
     python -m app.cli page-words [--document ND254_2026 ...] [--workers 4] [--force]

@@ -26,7 +26,7 @@ Test không kiểm tra được ảnh chụp có còn giống giao diện hay kh
 
 ### Chụp lại ảnh màn hình
 
-1. Chạy app ở chế độ PostgreSQL trên một CSDL riêng để thử, không dùng CSDL thật, với `AUTO_IMPORT_DIR=data`. Tạo ba
+1. Chạy app ở chế độ PostgreSQL trên một CSDL riêng để thử, không dùng CSDL thật, với `AUTO_IMPORT_DIR=database/data`. Tạo ba
    tài khoản thử: hai người chỉnh sửa và một người phê duyệt.
 2. Giao ND254_2026 cho cả hai người chỉnh sửa và ND255_2026 cho một người, cùng một người phê duyệt.
 3. Dựng dữ liệu cho các trang:

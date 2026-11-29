@@ -60,7 +60,7 @@ Mức độ: **Cao** = sai hoặc mất dữ liệu; **TB** = kết quả tách 
 | D1 | `TT152_2025_BTC.pdf` (VI) và `TT52_2025_BTC.pdf` (VIII) **giống hệt từng byte**, nên một trong hai là sai tệp | Lấy lại đúng tệp |
 | D2 | `ND337_2025.pdf` thực chất là bảng "CẬP NHẬT HỆ THỐNG VĂN BẢN PHÁP LUẬT KẾ TOÁN THUẾ MỚI NHẤT", không phải Nghị định 337/2025. App nay nhập thành 24 đơn vị theo trang, tất cả bị đánh dấu | Lấy lại đúng văn bản |
 | D3 | `ND141_2026.pdf` có ở cả hai thư mục V và VI (cùng nội dung) | Giữ một bản, ghi chú thuộc hai lĩnh vực |
-| D4 | `ND255_2026.pdf` trong bộ dữ liệu có 77 trang, bản mẫu `data/ND255_2026` có 68 trang. Tải lên bị báo "đã tồn tại với nội dung khác". Khi nhập cả bộ, hệ thống giữ bản mẫu 68 trang đã soát, không nhập bản 77 trang | Xác định bản đúng; nếu là bản 77 trang thì nhập lại với `--replace` |
+| D4 | `ND255_2026.pdf` trong bộ dữ liệu có 77 trang, bản mẫu `database/data/ND255_2026` có 68 trang. Tải lên bị báo "đã tồn tại với nội dung khác". Khi nhập cả bộ, hệ thống giữ bản mẫu 68 trang đã soát, không nhập bản 77 trang | Xác định bản đúng; nếu là bản 77 trang thì nhập lại với `--replace` |
 | D5 | 57/67 PDF là ảnh scan | Đã nhập qua Docker image có Tesseract (mục 7). Tìm được bản có lớp chữ trên Công báo thì chất lượng sẽ tốt hơn OCR |
 | D6 | `TT101_2025_BNNMT.pdf` là bản **chưa điền số và ngày** ("Số: /2025/TT-BNNMT", "ngày tháng năm 2025"). Lớp chữ của `TT25_2025_BYT.pdf` **thiếu khối đầu văn bản** (số hiệu, ngày ký). `TT60_2025_BYT.pdf` cũng là bản chưa điền số và ngày ("Số:  /2025/TT-BYT"). App để trống số hiệu của TT101 và TT60 vì văn bản ghi rõ là để trống. Số hiệu của TT25 lấy theo tên tệp (L14). Ngày ký của cả ba văn bản để trống, không đoán | Lấy bản đã ban hành / bản có đủ trang đầu |
 

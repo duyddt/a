@@ -1,10 +1,10 @@
 """Đo độ chính xác của luồng nhập PDF (auto_build_json_from_pdf) trên bộ dữ liệu, bằng chính công thức của app.
 
-    PYTHONUTF8=1 python scripts/evaluate_dataset_accuracy.py ../data/sources --seeds data --out eval.json
+    PYTHONUTF8=1 python scripts/evaluate_dataset_accuracy.py ../data/sources --seeds database/data --out eval.json
 
 Cách làm (chi tiết và giới hạn: docs/ocr-accuracy.md, mục 7; kết quả: docs/dataset-test-report.md).
 Có hai nguồn Ground Truth:
-- (A) Văn bản mẫu trong --seeds (data/<ID>/ocr_pages + document.json do nhóm dựng và soát bằng công cụ khác):
+- (A) Văn bản mẫu trong --seeds (database/data/<ID>/ocr_pages + document.json do nhóm dựng và soát bằng công cụ khác):
   chạy bộ tách của app trên bản chép chữ từng trang rồi so với document.json. Đây là phép đo ĐỘC LẬP.
 - (B) PDF có lớp chữ (>= 80% số trang có chữ) trong bộ dữ liệu: bộ tách tham chiếu bên dưới đọc lớp chữ,
   nối nội dung qua ranh giới trang, bỏ dòng tiêu đề trang Công báo, chỉ nhận Điều/Khoản/Điểm đánh số liên tiếp,

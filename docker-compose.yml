@@ -70,12 +70,12 @@ services:
       SESSION_DAYS: ${SESSION_DAYS:-14}
       # Chỉ tin X-Forwarded-For / X-Forwarded-Proto từ các địa chỉ này (reverse proxy). Xem deploy/README.md
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
-      # Khi khởi động, nhập mọi văn bản trong ./data (đã nhập rồi thì bỏ qua).
+      # Khi khởi động, nhập mọi văn bản trong ./database/data (đã nhập rồi thì bỏ qua).
       # Đặt DOCKER_AUTO_IMPORT_DIR= (rỗng) trong .env để tắt.
       AUTO_IMPORT_DIR: ${DOCKER_AUTO_IMPORT_DIR-/seed}
     volumes:
       - storage:/storage
-      - ./data:/seed:ro
+      - ./database/data:/seed:ro
     ports:
       # Mặc định chỉ mở trên máy này (sau reverse proxy nginx, xem deploy/). Mở thẳng ra LAN: APP_BIND=0.0.0.0
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8000"

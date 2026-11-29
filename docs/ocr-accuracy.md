@@ -182,9 +182,9 @@ Script có ba phép đo:
 
 | Phép đo | Đầu vào của hệ thống | Ground Truth | Đo phần nào | Độc lập với bộ tách? |
 |---|---|---|---|---|
-| (A) Văn bản mẫu | Bản chép chữ từng trang `data/<ID>/ocr_pages/` | `data/<ID>/document.json` (nhóm dựng và soát bằng công cụ khác) | Tách cấu trúc | Có |
+| (A) Văn bản mẫu | Bản chép chữ từng trang `database/data/<ID>/ocr_pages/` | `database/data/<ID>/document.json` (nhóm dựng và soát bằng công cụ khác) | Tách cấu trúc | Có |
 | (B) PDF có lớp chữ (≥ 80% số trang có chữ) | Lớp chữ của PDF | Bộ tách tham chiếu viết riêng trong script | Tách cấu trúc, chủ yếu để phát hiện hồi quy | Không hẳn: cùng bộ quy tắc |
-| (C) OCR bản scan mẫu (`--ocr`) | `data/<ID>/source.pdf` qua OCR như khi người dùng tải lên | `data/<ID>/document.json` | **Toàn luồng: OCR + tách cấu trúc** | Có |
+| (C) OCR bản scan mẫu (`--ocr`) | `database/data/<ID>/source.pdf` qua OCR như khi người dùng tải lên | `database/data/<ID>/document.json` | **Toàn luồng: OCR + tách cấu trúc** | Có |
 
 (C) chỉ có ý nghĩa với văn bản mẫu mà `source.pdf` là ảnh scan. Hiện chỉ ND254_2026 (55 trang) đúng như vậy;
 `source.pdf` của ND255_2026 có sẵn lớp chữ nên (C) với ND255 thực chất là đọc lớp chữ.

@@ -11,6 +11,8 @@ initial_admin_password.txt
 *.zip
 *.rar
 # toạ độ từ OCR do app lưu ở chế độ thư mục file (services/page_words.py)
-data/*/words/
+database/data/*/words/
+# ảnh trang PDF do app tự render (chế độ thư mục file)
+database/data/*/pages/
 # cấu hình trợ lý AI trên máy cá nhân
 .claude/

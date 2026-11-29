@@ -125,7 +125,7 @@ docker image prune -f
 | Việc | Lệnh |
 |---|---|
 | Xem log | `docker compose logs -f web` / `docker compose logs -f ai` |
-| Nhập cả thư mục PDF | chép vào `./data/...`, rồi `docker compose exec web python -m app.cli import-pdfs /seed/<thư mục>` |
+| Nhập cả thư mục PDF | chép vào `./database/data/...`, rồi `docker compose exec web python -m app.cli import-pdfs /seed/<thư mục>` |
 | OCR bù toạ độ chữ cho văn bản scan cũ | `docker compose exec web python -m app.cli page-words` |
 | Khởi động lại một service | `docker compose restart ai` |
 

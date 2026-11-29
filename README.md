@@ -90,15 +90,15 @@ docker run -d --name review-db -e POSTGRES_USER=review -e POSTGRES_PASSWORD=<m�
 app chép PDF từ PostgreSQL ra đó và dựng ảnh đúng những trang được xem. Xóa bộ đệm không mất dữ liệu; lần xem sau tự dựng
 lại. Thư mục này còn giữ khóa ký phiên tự sinh (`.secret_key`, xem mục 3); xóa khóa thì mọi người phải đăng nhập lại.
 
-Đặt `AUTO_IMPORT_DIR=data` trong `.env` nếu muốn tự nhập các văn bản trong `data/` khi khởi động. Nếu PostgreSQL chưa chạy hoặc sai mật khẩu, sau `DB_CONNECT_TIMEOUT` giây (mặc định 10) ứng dụng vẫn khởi động ở **chế độ chỉ xem** và hiện cảnh báo trên trang danh sách thay vì dừng hẳn.
+Đặt `AUTO_IMPORT_DIR=database/data` trong `.env` nếu muốn tự nhập các văn bản trong `database/data/` khi khởi động. Nếu PostgreSQL chưa chạy hoặc sai mật khẩu, sau `DB_CONNECT_TIMEOUT` giây (mặc định 10) ứng dụng vẫn khởi động ở **chế độ chỉ xem** và hiện cảnh báo trên trang danh sách thay vì dừng hẳn.
 
 ### Chế độ xem nhanh (thư mục file, không cần PostgreSQL)
 
-Bỏ trống cả `DATABASE_URL` và `POSTGRES_HOST`: ứng dụng đọc trực tiếp từ `data/<document_id>/{source.pdf,document.json}`. Ở chế độ này người dùng xem được cây cấu trúc và ảnh trang PDF nhưng không lưu được thao tác thẩm định; tài khoản chỉ nằm trong bộ nhớ (mất khi tắt app).
+Bỏ trống cả `DATABASE_URL` và `POSTGRES_HOST`: ứng dụng đọc trực tiếp từ `database/data/<document_id>/{source.pdf,document.json}`. Ở chế độ này người dùng xem được cây cấu trúc và ảnh trang PDF nhưng không lưu được thao tác thẩm định; tài khoản chỉ nằm trong bộ nhớ (mất khi tắt app).
 
 ### Công cụ tùy chọn
 
-**Service AI** (`ai_services/document_ai`, xem [`ai_services/README.md`](ai_services/README.md)) chỉ cần khi tải lên PDF **không kèm `document.json`** và không trùng tệp mẫu trong `data/`. Web app gọi nó ở `AI_SERVICE_URL` (mặc định `http://127.0.0.1:8001`). Image Docker của service AI đã cài sẵn Tesseract kèm gói tiếng Việt. Chạy service AI trực tiếp trên máy thì cài chương trình Tesseract OCR có gói `vie` (trên Windows service tự tìm `C:\Program Files\Tesseract-OCR\tesseract.exe`), hoặc đặt `GEMINI_API_KEY` cho service AI. Service AI không chạy thì tải lên PDF như vậy bị **từ chối kèm lý do** ("Service AI chưa sẵn sàng"); mọi tính năng còn lại của web app vẫn chạy bình thường.
+**Service AI** (`ai_services/document_ai`, xem [`ai_services/README.md`](ai_services/README.md)) chỉ cần khi tải lên PDF **không kèm `document.json`** và không trùng tệp mẫu trong `database/data/`. Web app gọi nó ở `AI_SERVICE_URL` (mặc định `http://127.0.0.1:8001`). Image Docker của service AI đã cài sẵn Tesseract kèm gói tiếng Việt. Chạy service AI trực tiếp trên máy thì cài chương trình Tesseract OCR có gói `vie` (trên Windows service tự tìm `C:\Program Files\Tesseract-OCR\tesseract.exe`), hoặc đặt `GEMINI_API_KEY` cho service AI. Service AI không chạy thì tải lên PDF như vậy bị **từ chối kèm lý do** ("Service AI chưa sẵn sàng"); mọi tính năng còn lại của web app vẫn chạy bình thường.
 
 ---
 
@@ -321,8 +321,8 @@ nhập ghi thẳng vào PostgreSQL, kể cả PDF gốc; không ghi gì ra đĩa
 
 ```powershell
 $env:PYTHONPATH = "web_app/backend;shared"   # chạy từ thư mục gốc dự án, như mục 2
-python -m app.cli import --pdf data/ND254_2026/source.pdf --json data/ND254_2026/document.json
-python -m app.cli import-dir data/ND254_2026
+python -m app.cli import --pdf database/data/ND254_2026/source.pdf --json database/data/ND254_2026/document.json
+python -m app.cli import-dir database/data/ND254_2026
 python -m app.cli import-all data
 python -m app.cli import-pdfs ../data/sources    # mọi PDF trong thư mục và thư mục con, không cần document.json
 python -m app.cli page-words                    # OCR toạ độ từ cho trang scan chưa có (để tô vàng đúng dòng)
@@ -363,13 +363,13 @@ gán thư mục.
 **Qua REST API** (chỉ Admin):
 
 ```powershell
-curl.exe -u admin:<mật_khẩu> -F "pdf=@data/ND254_2026/source.pdf" -F "document=@data/ND254_2026/document.json" http://127.0.0.1:8080/api/documents
+curl.exe -u admin:<mật_khẩu> -F "pdf=@database/data/ND254_2026/source.pdf" -F "document=@database/data/ND254_2026/document.json" http://127.0.0.1:8080/api/documents
 ```
 
 **Chỉ tải lên PDF, không kèm `document.json`** (nút tải lên trên giao diện, hoặc API bỏ trống `document`). Hệ thống tự dựng
 `document.json` (web app: `web_app/backend/app/services/pdf_parser.py`; service AI: `ai_services/document_ai/document_ai/pipeline.py`):
 
-1. PDF trùng **từng byte** (SHA-256) với `source.pdf` của một văn bản mẫu trong `data/` thì web app dùng `document.json` đã
+1. PDF trùng **từng byte** (SHA-256) với `source.pdf` của một văn bản mẫu trong `database/data/` thì web app dùng `document.json` đã
    soát của văn bản đó, không gọi service AI.
 2. Ngược lại, web app gửi PDF tới service AI (`POST /v1/documents/extract`). Service AI đọc lớp chữ từng trang; trang không có
    chữ thì OCR bằng Tesseract `vie` (hoặc Gemini nếu có `GEMINI_API_KEY`), rồi trả `document.json` kèm toạ độ từng từ.
@@ -466,15 +466,15 @@ LawProject/
 │       │   └── ocr/               # tesseract.py (LSTM, vie), gemini.py (tùy chọn), preprocess.py, words.py
 │       └── tests/
 ├── shared/legal_contracts/        # Model LegalDocument, LegalUnit, quy ước mã văn bản / tên tệp (cả hai service dùng)
-├── database/
+├── database/                      # CƠ SỞ DỮ LIỆU: script SQL + dữ liệu mẫu
 │   ├── create_database.sql        # Tạo role + database (chạy bằng tài khoản postgres)
 │   ├── schema.sql                 # Toàn bộ schema (sinh từ migrations/ bằng scripts/build_schema_sql.py)
 │   ├── migrations/001…010_*.sql   # Web app tự chạy khi khởi động
+│   ├── data/ND254_2026/, ND255_2026/  # Văn bản mẫu (source.pdf, document.json, ocr_pages/): nhập vào DB, so khớp PDF tải lên
 │   └── README.md
 ├── deploy/
 │   ├── nginx/review.conf          # Reverse proxy HTTPS
 │   └── README.md                  # Hướng dẫn đưa lên server
-├── data/ND254_2026/, ND255_2026/  # Văn bản mẫu: Nghị định 254/2026/NĐ-CP và 255/2026/NĐ-CP (source.pdf, document.json, ocr_pages/)
 ├── docs/
 │   ├── Nen_tang_cong_nghe_va_AI.docx  # Nền tảng, ngôn ngữ, model học máy / học sâu đang dùng
 │   ├── adr-002-tach-service-ai.md     # Quyết định tách service AI

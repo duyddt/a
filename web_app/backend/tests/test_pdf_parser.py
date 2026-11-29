@@ -144,7 +144,7 @@ def test_edit_distance_matches_levenshtein_on_random_strings_and_word_lists():
 
 
 def test_scattered_ocr_errors_in_long_units_are_counted_exactly():
-    doc = json.loads((ROOT / "data" / "ND254_2026" / "document.json").read_text(encoding="utf-8"))
+    doc = json.loads((ROOT / "database" / "data" / "ND254_2026" / "document.json").read_text(encoding="utf-8"))
     texts = [unit["content"] for unit in doc["legal_units"] if 1500 < len(unit["content"]) < 2500][:4]
     swap = {"đ": "d", "ế": "ê", "ạ": "a", "ư": "u", "ơ": "o", "ộ": "ô", "ả": "a", "ố": "ô"}
     rng = random.Random(1)

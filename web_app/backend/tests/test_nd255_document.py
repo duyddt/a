@@ -1,4 +1,4 @@
-"""Văn bản thật data/ND255_2026: kiểm tra nạp dữ liệu và cấu trúc các đơn vị pháp lý."""
+"""Văn bản thật database/data/ND255_2026: kiểm tra nạp dữ liệu và cấu trúc các đơn vị pháp lý."""
 import json
 import os
 import subprocess
@@ -11,9 +11,9 @@ from app.services.store import check_source_pages
 from legal_contracts import LegalDocument
 
 ROOT = Path(__file__).resolve().parents[3]  # gốc dự án (web_app/backend/tests/ -> ../../..)
-DOC_DIR = ROOT / "data" / "ND255_2026"
+DOC_DIR = ROOT / "database" / "data" / "ND255_2026"
 
-pytestmark = pytest.mark.skipif(not (DOC_DIR / "document.json").is_file(), reason="chưa có data/ND255_2026")
+pytestmark = pytest.mark.skipif(not (DOC_DIR / "document.json").is_file(), reason="chưa có database/data/ND255_2026")
 
 
 def load():

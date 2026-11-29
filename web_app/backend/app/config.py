@@ -21,7 +21,7 @@ DEFAULT_AI_SERVICE_URL = "http://127.0.0.1:8001"
 
 @dataclass(frozen=True)
 class Settings:
-    data_dir: Path  # chế độ thư mục file: data/<document_id>/{source.pdf,document.json}
+    data_dir: Path  # chế độ thư mục file: database/data/<document_id>/{source.pdf,document.json}
     storage_dir: Path  # bộ đệm (source.pdf chép từ PostgreSQL, ảnh trang dựng khi xem) và khóa ký phiên tự sinh
     conninfo: str | None  # chuỗi kết nối PostgreSQL; None = chế độ thư mục file
     auto_import_dir: Path | None  # nếu có, mỗi lần khởi động nhập mọi thư mục con của nó (nhập lại không tạo trùng)
@@ -99,7 +99,7 @@ def load_settings(environ: Mapping[str, str] | None = None, env_file: Path | Non
     except ValueError:
         ai_timeout = 900.0
     return Settings(
-        data_dir=_resolve(get("DATA_DIR"), BASE_DIR / "data"),
+        data_dir=_resolve(get("DATA_DIR"), BASE_DIR / "database" / "data"),
         storage_dir=_resolve(get("STORAGE_DIR"), BASE_DIR / "storage"),
         conninfo=conninfo,
         auto_import_dir=_resolve(auto, BASE_DIR) if auto else None,

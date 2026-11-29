@@ -1,4 +1,4 @@
-"""Nguồn dữ liệu dạng thư mục file: data/<document_id>/source.pdf + document.json.
+"""Nguồn dữ liệu dạng thư mục file: database/data/<document_id>/source.pdf + document.json.
 
 Dùng khi không cấu hình PostgreSQL (xem nhanh, hoặc khi DB chưa sẵn sàng). Cùng giao diện với DbCatalog:
 list_documents() và get(document_id).

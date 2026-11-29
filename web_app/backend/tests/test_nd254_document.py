@@ -1,4 +1,4 @@
-"""Văn bản thật data/ND254_2026 (bản nháp từ chép chữ scan): phải nạp được và khớp với script dựng.
+"""Văn bản thật database/data/ND254_2026 (bản nháp từ chép chữ scan): phải nạp được và khớp với script dựng.
 
 Các con số dưới đây là kết quả đã kiểm tra khi dựng (45 Điều in trong văn bản). Chúng bảo vệ khỏi việc sửa script
 làm đổi cấu trúc mà không ai để ý; chúng KHÔNG chứng minh bản chép chữ đúng 100%, việc đó là của người soát.
@@ -14,9 +14,9 @@ from app.services.store import check_source_pages
 from legal_contracts import LegalDocument
 
 ROOT = Path(__file__).resolve().parents[3]  # gốc dự án (web_app/backend/tests/ -> ../../..)
-DOC_DIR = ROOT / "data" / "ND254_2026"
+DOC_DIR = ROOT / "database" / "data" / "ND254_2026"
 
-pytestmark = pytest.mark.skipif(not (DOC_DIR / "document.json").is_file(), reason="chưa có data/ND254_2026")
+pytestmark = pytest.mark.skipif(not (DOC_DIR / "document.json").is_file(), reason="chưa có database/data/ND254_2026")
 
 
 def load():
