@@ -37,6 +37,7 @@ if sys.stdout and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 import pypdfium2 as pdfium  # noqa: E402
+
 from app.services import review  # noqa: E402
 from app.services.pdf_parser import _find_matching_seed_json  # noqa: E402
 from document_ai.pipeline import (  # noqa: E402  (chạy thẳng pipeline của service AI, không qua HTTP)

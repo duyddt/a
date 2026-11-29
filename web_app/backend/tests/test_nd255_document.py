@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 import pytest
-from app.services.store import check_source_pages
 
+from app.services.store import check_source_pages
 from legal_contracts import LegalDocument
 
 ROOT = Path(__file__).resolve().parents[3]  # gốc dự án (web_app/backend/tests/ -> ../../..)

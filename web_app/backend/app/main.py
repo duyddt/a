@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 from app.api import MAX_UPLOAD_BYTES, get_catalog, load_or_404, sees_every_version
 from app.api import router as api_router
-from app.config import Settings, load_settings
+from app.config import FRONTEND_DIR, Settings, load_settings
 from app.services.accounts import ROLE_LABELS, ROLES, AccountService, can_review, is_active, is_admin
 from app.services.auth import (
     LoginThrottle,
@@ -70,7 +70,6 @@ from app.web_auth import (
     session_token_for,
 )
 
-from app.config import FRONTEND_DIR
 log = logging.getLogger("review-app")
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 

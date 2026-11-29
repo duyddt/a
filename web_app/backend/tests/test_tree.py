@@ -1,5 +1,4 @@
 from app.services.tree import build_tree, unit_label, unit_snippet
-
 from legal_contracts import LegalDocument
 
 

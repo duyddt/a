@@ -3,12 +3,13 @@ OCR thật nằm ở service AI: ai_services/document_ai/tests/test_ocr.py.."""
 import json
 
 import pytest
+from PIL import Image
+
 from app.services import highlight, page_words
 from app.services.highlight import locate
 from app.services.page_words import Word
 from app.services.store import DocumentStore
 from legal_contracts import LegalUnit
-from PIL import Image
 
 LINE_H = 0.02
 

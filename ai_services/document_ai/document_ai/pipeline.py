@@ -14,6 +14,7 @@ from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
 
 import pypdfium2 as pdfium
+
 from legal_contracts import LegalDocument, LegalUnit, document_id_from_filename
 
 from .legal_parser import parse_legal_document, plausible_title

@@ -8,6 +8,8 @@ import pytest
 pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
 
+from fastapi.testclient import TestClient  # noqa: E402
+
 from app.config import (
     BASE_DIR,
     FRONTEND_DIR,
@@ -15,7 +17,6 @@ from app.config import (
 )
 from app.main import create_app  # noqa: E402
 from app.services.store import DocumentStore  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
 
 STATIC = FRONTEND_DIR / "static"
 GUIDE = STATIC / "guide"

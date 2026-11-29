@@ -1,0 +1,13 @@
+# Cùng luật với [tool.ruff] của repo tổ chức (pyproject.toml ở gốc); ruff dùng tệp gần nhất,
+# nên ở đây khai báo các thư mục mã của app để sắp import đúng (app, legal_contracts, document_ai).
+line-length = 110
+target-version = "py310"
+src = ["web_app/backend", "shared", "ai_services/document_ai", "scripts"]
+extend-exclude = ["data"]
+
+[lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Query", "fastapi.Depends", "fastapi.File", "fastapi.Body", "fastapi.Form"]

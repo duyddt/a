@@ -11,9 +11,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from legal_contracts import document_id_from_filename
-
 from app.clients import ai_client
+from legal_contracts import document_id_from_filename
 
 from .models import ImportProblem
 

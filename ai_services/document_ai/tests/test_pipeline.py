@@ -10,6 +10,7 @@ import time
 
 import pypdfium2 as pdfium
 import pytest
+
 from document_ai import pipeline
 from document_ai.pipeline import (
     NoTextError,

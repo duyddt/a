@@ -3,6 +3,8 @@ import json
 from datetime import datetime, timezone
 
 import pytest
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
 from app.config import FRONTEND_DIR
 from app.services.review import (
     ReviewEvent,
@@ -22,7 +24,6 @@ from app.services.tree import (
     tree_order,
 )
 from app.services.views import vn_time
-from jinja2 import Environment, FileSystemLoader, select_autoescape
 from legal_contracts import LegalDocument
 
 U = "ND254_2026_D9"

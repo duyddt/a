@@ -19,8 +19,8 @@ if sys.stderr and hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 import pypdfium2 as pdfium  # noqa: E402
-from app.services.store import check_source_pages  # noqa: E402
 
+from app.services.store import check_source_pages  # noqa: E402
 from legal_contracts import LegalDocument, make_document_id, make_unit_id  # noqa: E402
 
 DOCUMENT_TYPE = "Nghị định"

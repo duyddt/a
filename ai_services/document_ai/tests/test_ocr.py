@@ -1,7 +1,8 @@
 """Toạ độ từng từ từ Tesseract và tiền xử lý ảnh chụp tay (document_ai/ocr/)."""
+from PIL import Image
+
 from document_ai.ocr.preprocess import prepare_for_ocr
 from document_ai.ocr.words import to_json, words_from_tsv
-from PIL import Image
 
 TSV_ROWS = [
     ("level", "page_num", "block_num", "par_num", "line_num", "word_num", "left", "top", "width", "height", "conf", "text"),

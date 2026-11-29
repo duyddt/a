@@ -19,13 +19,11 @@ psycopg = pytest.importorskip("psycopg")
 URL = os.environ.get("TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not URL, reason="đặt TEST_DATABASE_URL để chạy test PostgreSQL")
 
-from app.config import (
-    MIGRATIONS_DIR,  # noqa: E402
-    Settings,  # noqa: E402
-)
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.config import MIGRATIONS_DIR, Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.services.models import ImportProblem  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
 
 DOC = "ND254_2026"
 ADMIN_PW = "admin-pass-for-tests"

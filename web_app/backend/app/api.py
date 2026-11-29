@@ -6,7 +6,6 @@ import logging
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 
-from legal_contracts import LegalUnit
 from app.schemas import (
     CategoryOut,
     CategoryRefOut,
@@ -32,6 +31,7 @@ from app.services.review import build_export, build_ocr_report, progress
 from app.services.tree import build_tree
 from app.services.views import unit_versions
 from app.web_auth import current_user, require_admin, require_reviewer
+from legal_contracts import LegalUnit
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 log = logging.getLogger("review-app")

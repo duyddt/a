@@ -46,10 +46,11 @@ class AiService:
     qua HTTP. `ocr` thay Tesseract: hàm (ảnh) -> (chữ, các từ); None = máy không có OCR nào."""
 
     def __init__(self, monkeypatch):
+        from fastapi.testclient import TestClient
+
         from app.clients import ai_client
         from document_ai import main as ai_main
         from document_ai.ocr import gemini, tesseract
-        from fastapi.testclient import TestClient
 
         self.calls: list[tuple[str, str]] = []
         self.ocr = None

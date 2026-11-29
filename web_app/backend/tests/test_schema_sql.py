@@ -6,6 +6,7 @@ import importlib.util
 import os
 
 import pytest
+
 from app.config import BASE_DIR
 
 URL = os.environ.get("TEST_DATABASE_URL")
@@ -34,8 +35,9 @@ def test_create_database_script_takes_the_password_as_a_variable():
 @pytest.mark.skipif(not URL, reason="cần TEST_DATABASE_URL")
 def test_schema_sql_builds_the_same_schema_as_the_migrations_and_the_app_migrates_nothing_after_it():
     import psycopg
-    from app.db import create_pool, migrate
     from psycopg.conninfo import make_conninfo
+
+    from app.db import create_pool, migrate
 
     def pool_in(schema):
         return create_pool(make_conninfo(URL, options=f"-c search_path={schema}"))

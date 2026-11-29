@@ -3,10 +3,11 @@ import io
 
 import pypdfium2 as pdfium
 import pytest
+from fastapi.testclient import TestClient
+
 from document_ai import main
 from document_ai.ocr import gemini, tesseract
 from document_ai.ocr.words import ENGINE, Word
-from fastapi.testclient import TestClient
 
 LAW_PAGE = ("QUỐC HỘI\nLuật số: 48/2024/QH15\nLUẬT\nTHUẾ GIÁ TRỊ GIA TĂNG\n"
             "Điều 1. Phạm vi điều chỉnh\nLuật này quy định về thuế giá trị gia tăng.\n"
