@@ -1,9 +1,9 @@
-"""Cắt ảnh vùng PDF cho phần Bài tập thực hành của trang hướng dẫn (app/static/guide/).
+"""Cắt ảnh vùng PDF cho phần Bài tập thực hành của trang hướng dẫn (web_app/frontend/static/guide/).
 
 Mỗi bài lấy một đơn vị của văn bản mẫu trong data/: dựng ảnh trang (services/render_pdf), tìm vùng của đơn vị
 trên trang như khung tô vàng của màn soát (services/highlight.locate), cắt vùng đó kèm lề rồi ghi WebP vào
-app/static/guide/img/ex-<số>.webp. Bài "blur" làm mờ ảnh cắt để giả bản scan không đọc rõ.
-Chữ OCR đã cài lỗi và đáp án viết tay trong app/static/guide/data.js; danh sách đơn vị ở EXERCISES phải khớp.
+web_app/frontend/static/guide/img/ex-<số>.webp. Bài "blur" làm mờ ảnh cắt để giả bản scan không đọc rõ.
+Chữ OCR đã cài lỗi và đáp án viết tay trong web_app/frontend/static/guide/data.js; danh sách đơn vị ở EXERCISES phải khớp.
 
     python scripts/build_guide_exercises.py
 """
@@ -15,16 +15,17 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+for _sub in ("web_app/backend", "shared", "ai_services/document_ai"):  # các package của dự án
+    sys.path.insert(0, str(ROOT / _sub))
 
 from app.services.highlight import locate  # noqa: E402
 from app.services.store import DocumentStore  # noqa: E402
 
-OUT = ROOT / "app" / "static" / "guide" / "img"
+OUT = ROOT / "web_app" / "frontend" / "static" / "guide" / "img"
 MAX_WIDTH = 960
 PAD_X, PAD_Y = 0.015, 0.012  # lề quanh vùng đơn vị, theo tỉ lệ khổ trang
 
-# (số bài, văn bản, đơn vị, hiệu ứng). Giữ đúng thứ tự với EXERCISES trong app/static/guide/data.js.
+# (số bài, văn bản, đơn vị, hiệu ứng). Giữ đúng thứ tự với EXERCISES trong web_app/frontend/static/guide/data.js.
 EXERCISES = [
     (1, "ND254_2026", "ND254_2026_D5_K1_a", None),
     (2, "ND254_2026", "ND254_2026_D9_K4_h", None),

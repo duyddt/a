@@ -10,7 +10,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+for _sub in ("web_app/backend", "shared", "ai_services/document_ai"):  # các package của dự án
+    sys.path.insert(0, str(ROOT / _sub))
 
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -20,7 +21,7 @@ if sys.stderr and hasattr(sys.stderr, "reconfigure"):
 import pypdfium2 as pdfium  # noqa: E402
 from app.services.store import check_source_pages  # noqa: E402
 
-from app.contracts import LegalDocument, make_document_id, make_unit_id  # noqa: E402
+from legal_contracts import LegalDocument, make_document_id, make_unit_id  # noqa: E402
 
 DOCUMENT_TYPE = "Nghị định"
 DOCUMENT_NO = "255/2026/NĐ-CP"

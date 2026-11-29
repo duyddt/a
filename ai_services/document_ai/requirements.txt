@@ -1,0 +1,9 @@
+# Service AI document_ai: đọc lớp chữ PDF, OCR, tách cấu trúc văn bản pháp luật.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+python-multipart>=0.0.9
+pypdfium2>=4.30
+pillow>=10.3
+# pytesseract chỉ là lớp gọi: cần chương trình Tesseract 5 kèm gói tiếng Việt 'vie' (Docker image đã cài sẵn).
+pytesseract>=0.3.10
