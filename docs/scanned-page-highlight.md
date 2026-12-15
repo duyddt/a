@@ -1,7 +1,7 @@
 # Tô vàng đúng vùng nội dung trên bản scan và ảnh chụp
 
 Khi bấm một Điều/Khoản/Điểm trên cây, khung PDF tô vàng các dòng chữ của đơn vị đó trên trang. Tài liệu này mô tả cách
-app tìm các dòng ấy (`web_app/backend/app/services/highlight.py`, `web_app/backend/app/services/page_words.py`; OCR ra toạ độ từ do service AI `ai_services/document_ai` làm) và kết quả kiểm thử trên bộ dữ liệu.
+app tìm các dòng ấy (`app/services/highlight.py`, `app/services/page_words.py`) và kết quả kiểm thử trên bộ dữ liệu.
 
 ## 1. Ba cách xác định vùng, theo thứ tự ưu tiên
 

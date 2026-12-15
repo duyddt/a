@@ -1,7 +1,7 @@
 """Dựng sprite icon cho review_app từ Fluent UI System Icons (MIT, Microsoft).
 
 Tải từng SVG của gói npm @fluentui/svg-icons (phiên bản cố định ở VERSION) qua jsDelivr, đổi màu tô thành
-currentColor để icon theo màu chữ, rồi ghép thành web_app/frontend/static/icons.svg (mỗi icon là một <symbol id="tên">).
+currentColor để icon theo màu chữ, rồi ghép thành app/static/icons.svg (mỗi icon là một <symbol id="tên">).
 App chỉ đọc tệp đã dựng, không gọi CDN khi chạy. Thêm icon: thêm tên vào ICONS rồi chạy lại
 
     python scripts/build_icons.py
@@ -17,7 +17,7 @@ from pathlib import Path
 
 VERSION = "1.1.330"
 BASE_URL = f"https://cdn.jsdelivr.net/npm/@fluentui/svg-icons@{VERSION}/icons/"
-OUT = Path(__file__).resolve().parent.parent / "web_app" / "frontend" / "static" / "icons.svg"
+OUT = Path(__file__).resolve().parent.parent / "app" / "static" / "icons.svg"
 
 # id trong sprite -> tên tệp Fluent (không có .svg)
 ICONS = {

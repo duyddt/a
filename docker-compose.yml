@@ -1,10 +1,6 @@
-# Cả hệ thống bằng một lệnh:  docker compose up -d --build   ->  http://127.0.0.1:8080
+# Một lệnh khởi động cả PostgreSQL và web app:  docker compose up --build   ->  http://127.0.0.1:8080
 # Trước đó: sao chép .env.example thành .env và đặt POSTGRES_PASSWORD (file .env không được đưa lên Git).
-# Lần đầu chạy, mật khẩu admin sinh ngẫu nhiên:  docker compose exec web cat /storage/initial_admin_password.txt
-#
-#   db  (PostgreSQL 16)  <-  web (FastAPI + Jinja/HTMX, cổng 8080)  ->  ai (service AI: OCR + tách cấu trúc, cổng 8001)
-#
-# Chỉ web mở cổng ra ngoài. db và ai chỉ nằm trong mạng nội bộ của compose. Hướng dẫn đưa lên server: deploy/README.md
+# Lần đầu chạy, mật khẩu tài khoản admin được in ra log:  docker compose logs api
 services:
   db:
     image: postgres:16
@@ -21,35 +17,12 @@ services:
       timeout: 3s
       retries: 20
 
-  ai:
-    build:
-      context: .
-      dockerfile: ai_services/document_ai/Dockerfile
-    restart: unless-stopped
-    environment:
-      # Số trang OCR cùng lúc (mỗi trang một nhân CPU). Để trống = min(4, số nhân CPU)
-      OCR_WORKERS: ${OCR_WORKERS:-}
-      # Số văn bản xử lý cùng lúc; yêu cầu vượt quá phải chờ đến lượt
-      AI_MAX_JOBS: ${AI_MAX_JOBS:-2}
-      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
-      # Tùy chọn: OCR dự phòng bằng Gemini (gửi ảnh trang ra Google). Để trống = chỉ dùng Tesseract offline
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-    expose:
-      - "8001"
-    # Giới hạn để OCR không chiếm hết máy của web và db. Chỉnh theo số nhân CPU / RAM của server.
-    cpus: ${AI_CPUS:-4}
-    mem_limit: ${AI_MEMORY:-2g}
-
-  web:
-    build:
-      context: .
-      dockerfile: web_app/backend/Dockerfile
+  api:
+    build: .
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
-      ai:
-        condition: service_started
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
@@ -58,26 +31,23 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-review}
       STORAGE_DIR: /storage
       DATA_DIR: /seed
-      # Service AI chạy ở máy khác: đặt DOCKER_AI_SERVICE_URL trong .env (xem deploy/README.md, mục 7)
-      AI_SERVICE_URL: ${DOCKER_AI_SERVICE_URL:-http://ai:8001}
-      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
-      AI_SERVICE_TIMEOUT: ${AI_SERVICE_TIMEOUT:-900}
       # Khóa ký phiên đăng nhập: để trống thì tự sinh và lưu trong volume storage
       SECRET_KEY: ${SECRET_KEY:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      # Để trống: mật khẩu admin sinh ngẫu nhiên lần đầu chạy (xem lệnh ở đầu tệp). Có giá trị: admin dùng mật khẩu này.
+      # Để trống: mật khẩu admin sinh ngẫu nhiên lần đầu chạy, xem bằng
+      # `docker compose exec api cat /storage/initial_admin_password.txt`. Có giá trị: admin dùng mật khẩu này.
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       SESSION_DAYS: ${SESSION_DAYS:-14}
-      # Chỉ tin X-Forwarded-For / X-Forwarded-Proto từ các địa chỉ này (reverse proxy). Xem deploy/README.md
-      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
-      # Khi khởi động, nhập mọi văn bản trong ./database/data (đã nhập rồi thì bỏ qua).
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OCR_WORKERS: ${OCR_WORKERS:-}
+      # Khi khởi động, nhập mọi văn bản trong ./data (đã nhập rồi thì bỏ qua).
       # Đặt DOCKER_AUTO_IMPORT_DIR= (rỗng) trong .env để tắt.
       AUTO_IMPORT_DIR: ${DOCKER_AUTO_IMPORT_DIR-/seed}
     volumes:
       - storage:/storage
-      - ./database/data:/seed:ro
+      - ./data:/seed:ro
     ports:
-      # Mặc định chỉ mở trên máy này (sau reverse proxy nginx, xem deploy/). Mở thẳng ra LAN: APP_BIND=0.0.0.0
+      # Mặc định chỉ mở trên máy này. Muốn máy khác trong mạng LAN truy cập: đặt APP_BIND=0.0.0.0 trong .env
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8000"
 
 volumes:

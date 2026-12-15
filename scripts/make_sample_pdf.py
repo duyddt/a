@@ -46,7 +46,7 @@ def main() -> None:
         raise SystemExit("Không tìm thấy font TTF hỗ trợ tiếng Việt; sửa FONT_CANDIDATES.")
     pdfmetrics.registerFont(TTFont("Body", font_path))
 
-    out = Path(__file__).resolve().parent.parent / "web_app" / "backend" / "tests" / "fixtures" / "data" / "ND254_2026" / "source.pdf"
+    out = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "data" / "ND254_2026" / "source.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
     pdf = canvas.Canvas(str(out), pagesize=A4)
     width, height = A4

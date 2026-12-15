@@ -1,16 +1,16 @@
 """Đo độ chính xác của luồng nhập PDF (auto_build_json_from_pdf) trên bộ dữ liệu, bằng chính công thức của app.
 
-    PYTHONUTF8=1 python scripts/evaluate_dataset_accuracy.py ../data/sources --seeds database/data --out eval.json
+    PYTHONUTF8=1 python scripts/evaluate_dataset_accuracy.py ../data/sources --seeds data --out eval.json
 
 Cách làm (chi tiết và giới hạn: docs/ocr-accuracy.md, mục 7; kết quả: docs/dataset-test-report.md).
 Có hai nguồn Ground Truth:
-- (A) Văn bản mẫu trong --seeds (database/data/<ID>/ocr_pages + document.json do nhóm dựng và soát bằng công cụ khác):
+- (A) Văn bản mẫu trong --seeds (data/<ID>/ocr_pages + document.json do nhóm dựng và soát bằng công cụ khác):
   chạy bộ tách của app trên bản chép chữ từng trang rồi so với document.json. Đây là phép đo ĐỘC LẬP.
 - (B) PDF có lớp chữ (>= 80% số trang có chữ) trong bộ dữ liệu: bộ tách tham chiếu bên dưới đọc lớp chữ,
   nối nội dung qua ranh giới trang, bỏ dòng tiêu đề trang Công báo, chỉ nhận Điều/Khoản/Điểm đánh số liên tiếp,
   ngoài phần trích dẫn “…”, và dừng ở phần ký ban hành/phụ lục. Bộ tách của app dùng các quy tắc tương tự nên (B)
   chủ yếu là phép kiểm tra hồi quy, không phải bằng chứng độc lập. Cả hai CHƯA phải bản được con người duyệt.
-- Đầu ra hệ thống = đúng pipeline service AI chạy khi người dùng chỉ tải lên PDF (document_ai.pipeline).
+- Đầu ra hệ thống = đúng hàm app dùng khi người dùng chỉ tải lên PDF (auto_build_json_from_pdf).
 - Ghép đơn vị theo khóa (Điều, Khoản, Điểm); Điều chỉ được ghép khi tiêu đề trùng (>= 60% giống) để bản bị nhận nhầm
   sang văn bản khác không được tính là "khớp".
 - Đơn vị khớp -> giả lập "approved" (Ground Truth = nội dung tham chiếu, original_content = đầu ra hệ thống);
@@ -30,20 +30,17 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
-for _sub in ("web_app/backend", "shared", "ai_services/document_ai"):  # các package của dự án
-    sys.path.insert(0, str(ROOT / _sub))
+sys.path.insert(0, str(ROOT))
 
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 import pypdfium2 as pdfium  # noqa: E402
-
 from app.services import review  # noqa: E402
-from app.services.pdf_parser import _find_matching_seed_json  # noqa: E402
-from document_ai.pipeline import (  # noqa: E402  (chạy thẳng pipeline của service AI, không qua HTTP)
-    NoTextError,
+from app.services.models import ImportProblem  # noqa: E402
+from app.services.pdf_parser import (  # noqa: E402
+    auto_build_json_from_pdf,
     build_document_from_pages,
-    extract_document,
     extract_pages_text,
 )
 
@@ -222,15 +219,13 @@ def evaluate_seed(folder: Path, ocr: bool = False) -> tuple[dict, list, dict]:
         pages = extract_pages_text((folder / "source.pdf").read_bytes())
     else:
         pages = seed_pages(folder / "ocr_pages")
-    system = build_document_from_pages(pages, folder.name + ".pdf")
+    system = json.loads(build_document_from_pages(pages, folder.name + ".pdf"))
     reference = seed_reference(json.loads((folder / "document.json").read_text(encoding="utf-8")))
     return compare(f"{'ocr' if ocr else 'seed'}:{folder.name}", system, reference)
 
 
 def evaluate(pdf_path: Path, tag: str) -> tuple[dict, list, dict]:
-    pdf_bytes = pdf_path.read_bytes()
-    seed = _find_matching_seed_json(pdf_bytes)  # như web app: PDF trùng văn bản mẫu thì dùng document.json đã soát
-    system = json.loads(seed) if seed is not None else extract_document(pdf_bytes, pdf_path.name)[0]
+    system = json.loads(auto_build_json_from_pdf(pdf_path.read_bytes(), pdf_path.name))
     return compare(tag, system, parse_reference(pdf_path))
 
 
@@ -348,8 +343,8 @@ def main() -> None:
             continue
         try:
             summary, units, reviews = evaluate(pdf_path, tag)
-        except NoTextError as exc:
-            documents.append({"file": tag, "refused": [str(exc)]})
+        except ImportProblem as exc:
+            documents.append({"file": tag, "refused": exc.problems})
             continue
         if summary["reference_units"] == 0:
             summary["note"] = "Không tìm thấy Điều nào: không phải văn bản quy phạm có Điều/Khoản/Điểm"

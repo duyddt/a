@@ -10,8 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-for _sub in ("web_app/backend", "shared", "ai_services/document_ai"):  # các package của dự án
-    sys.path.insert(0, str(ROOT / _sub))
+sys.path.insert(0, str(ROOT))
 
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -19,9 +18,9 @@ if sys.stderr and hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 import pypdfium2 as pdfium  # noqa: E402
-
 from app.services.store import check_source_pages  # noqa: E402
-from legal_contracts import LegalDocument, make_document_id, make_unit_id  # noqa: E402
+
+from app.contracts import LegalDocument, make_document_id, make_unit_id  # noqa: E402
 
 DOCUMENT_TYPE = "Nghị định"
 DOCUMENT_NO = "255/2026/NĐ-CP"
@@ -420,12 +419,12 @@ def build_nd255(pages_dir: Path, out_path: Path) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pages-dir", type=Path, default=ROOT / "database" / "data" / "ND255_2026" / "ocr_pages")
-    parser.add_argument("--out", type=Path, default=ROOT / "database" / "data" / "ND255_2026" / "document.json")
+    parser.add_argument("--pages-dir", type=Path, default=ROOT / "data" / "ND255_2026" / "ocr_pages")
+    parser.add_argument("--out", type=Path, default=ROOT / "data" / "ND255_2026" / "document.json")
     parser.add_argument("--extract-pdf", action="store_true", help="Trích xuất lại ocr_pages từ source.pdf")
     args = parser.parse_args()
 
-    doc_dir = ROOT / "database" / "data" / "ND255_2026"
+    doc_dir = ROOT / "data" / "ND255_2026"
     raw_pdf = doc_dir / "255_2026_ND-CP_713416.pdf"
     source_pdf = doc_dir / "source.pdf"
 

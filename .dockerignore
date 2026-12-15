@@ -1,17 +1,12 @@
 .venv
 .git
 .env
-.claude
-.gemini
-**/__pycache__
-**/*.pyc
+__pycache__
+*.pyc
 .pytest_cache
-database/data
+data
 storage
-**/tests
+tests
 review_app
-bo du lieu
-docs
-deploy
 image.png
 *.docx

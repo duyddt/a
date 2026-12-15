@@ -1,7 +1,4 @@
-# Cài một lần để chạy cả web app, service AI và bộ test trên máy phát triển:
-#   python -m pip install -r requirements-dev.txt
--r web_app/backend/requirements.txt
--r ai_services/document_ai/requirements.txt
+-r requirements.txt
 pytest>=8
 httpx>=0.27
 reportlab>=4

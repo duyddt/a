@@ -1,7 +1,7 @@
 # Cơ chế đo độ chính xác OCR & tách cấu trúc
 
 Tài liệu kỹ thuật cho nhóm phát triển và nhóm thẩm định. Nguồn gốc: tài liệu *"Cơ chế tính độ chính xác OCR — Review App"*
-của nhóm, đã đối chiếu từng công thức với mã nguồn hiện hành (`web_app/backend/app/services/review.py`, hàm `build_ocr_report`).
+của nhóm, đã đối chiếu từng công thức với mã nguồn hiện hành (`app/services/review.py`, hàm `build_ocr_report`).
 Mục 7 mô tả cách đo trên cả bộ dữ liệu bằng script; kết quả lần đo gần nhất nằm ở
 [`dataset-test-report.md`](dataset-test-report.md).
 
@@ -11,8 +11,8 @@ Hệ thống OCR/parser không tự biết mình đọc đúng bao nhiêu. Muố
 *human-in-the-loop* gồm ba bước:
 
 1. **Lưu bản gốc, không ghi đè.** Khi nhập văn bản, nội dung OCR/parser của từng Điều/Khoản/Điểm nằm trong bảng
-   `legal_unit` (`database/migrations/001_init.sql`). Mỗi thao tác của người soát được *ghi thêm* vào `review_event`
-   (`database/migrations/002_review.sql`, có trigger chặn UPDATE/DELETE). Lần sửa chữ lưu `content_before` / `content_after`.
+   `legal_unit` (`migrations/001_init.sql`). Mỗi thao tác của người soát được *ghi thêm* vào `review_event`
+   (`migrations/002_review.sql`, có trigger chặn UPDATE/DELETE). Lần sửa chữ lưu `content_before` / `content_after`.
 2. **Bấm "✓ Duyệt" thì bản hiện hành thành GT.** Chỉ đơn vị có trạng thái `approved` được coi là GT. Nếu đơn vị đã
    được sửa, bản sửa cuối là GT. Nếu duyệt thẳng, bản gốc là GT. Sửa sau khi đã duyệt sẽ đưa đơn vị về "Chưa soát"
    (`fold_events`).
@@ -60,7 +60,7 @@ Một đơn vị 2.000 ký tự chỉ mất vài mili giây, và không cần th
 > **Lịch sử.** Trước ngày 2026-11-17 hàm dùng `difflib.SequenceMatcher` (mặc định `autojunk=True`). Cách đó không cho
 > số lỗi tối thiểu, và với chuỗi từ 200 phần tử trở lên còn coi ký tự phổ biến là "rác". Trên đơn vị 1.800–2.300 ký tự
 > của ND254, chèn 25 lỗi mất dấu thì hàm cũ đếm thành 25–34 lỗi (thừa tới 36%). Hàm mới đếm đúng 25. Kiểm thử
-> `web_app/backend/tests/test_pdf_parser.py` so hàm mới với quy hoạch động trên chuỗi ngẫu nhiên và trên chính trường hợp này.
+> `tests/test_pdf_parser.py` so hàm mới với quy hoạch động trên chuỗi ngẫu nhiên và trên chính trường hợp này.
 > `SequenceMatcher` vẫn được dùng để *hiển thị* diff (mục 5), vì ở đó chỉ cần chỗ khác nhau dễ đọc, không cần số tối thiểu.
 
 ### 3.2. CER và CAR
@@ -152,14 +152,14 @@ Mỗi đơn vị có sửa chữ đi qua ba hàm sau:
 
 | Thành phần | Tệp | Hàm / phần tử |
 |---|---|---|
-| Lịch sử thẩm định, GT | `web_app/backend/app/services/review.py` | `fold_events`, `decide`, `apply_edits` |
-| 5 chỉ số và diff | `web_app/backend/app/services/review.py` | `_edit_distance_seq`, `extract_char_diffs`, `build_inline_diff_html`, `_suggest_solution`, `build_ocr_report` |
-| Áp bản sửa vào nội dung | `web_app/backend/app/services/db_catalog.py` | `doc.legal_units = apply_edits(...)` |
-| Thẻ điểm và bảng lỗi | `web_app/frontend/templates/partials/ocr_report.html` | `#ocr-report-box`, `.metrics-grid` |
-| Thanh tiến độ | `web_app/frontend/templates/partials/progress.html` | Hiện CAR và UEM ở đầu trang |
-| API | `web_app/backend/app/api.py` | `GET /api/documents/{document_id}/ocr-report` |
-| Tạo bản OCR gốc khi chỉ tải lên PDF | `web_app/backend/app/services/pdf_parser.py` → service AI `ai_services/document_ai/document_ai/pipeline.py` | `auto_build_json_from_pdf` (khớp mẫu, gọi service AI); `extract_pages_text` (lớp chữ, OCR khi cần), `build_document_from_pages` |
-| Tách Điều → Khoản → Điểm và siêu dữ liệu | `ai_services/document_ai/document_ai/legal_parser.py` | `parse_legal_document`; đơn vị có điểm đáng ngờ được đặt `is_confident = false` |
+| Lịch sử thẩm định, GT | `app/services/review.py` | `fold_events`, `decide`, `apply_edits` |
+| 5 chỉ số và diff | `app/services/review.py` | `_edit_distance_seq`, `extract_char_diffs`, `build_inline_diff_html`, `_suggest_solution`, `build_ocr_report` |
+| Áp bản sửa vào nội dung | `app/services/db_catalog.py` | `doc.legal_units = apply_edits(...)` |
+| Thẻ điểm và bảng lỗi | `app/templates/partials/ocr_report.html` | `#ocr-report-box`, `.metrics-grid` |
+| Thanh tiến độ | `app/templates/partials/progress.html` | Hiện CAR và UEM ở đầu trang |
+| API | `app/api.py` | `GET /api/documents/{document_id}/ocr-report` |
+| Tạo bản OCR gốc khi chỉ tải lên PDF | `app/services/pdf_parser.py` | `auto_build_json_from_pdf`, `extract_pages_text` (lớp chữ, OCR khi cần), `build_document_from_pages` |
+| Tách Điều → Khoản → Điểm và siêu dữ liệu | `app/services/legal_parser.py` | `parse_legal_document`; đơn vị có điểm đáng ngờ được đặt `is_confident = false` |
 | Đo trên cả bộ dữ liệu | `scripts/evaluate_dataset_accuracy.py` | Xem mục 7 |
 
 ## 7. Đo trên cả bộ dữ liệu (ngoài app)
@@ -182,9 +182,9 @@ Script có ba phép đo:
 
 | Phép đo | Đầu vào của hệ thống | Ground Truth | Đo phần nào | Độc lập với bộ tách? |
 |---|---|---|---|---|
-| (A) Văn bản mẫu | Bản chép chữ từng trang `database/data/<ID>/ocr_pages/` | `database/data/<ID>/document.json` (nhóm dựng và soát bằng công cụ khác) | Tách cấu trúc | Có |
+| (A) Văn bản mẫu | Bản chép chữ từng trang `data/<ID>/ocr_pages/` | `data/<ID>/document.json` (nhóm dựng và soát bằng công cụ khác) | Tách cấu trúc | Có |
 | (B) PDF có lớp chữ (≥ 80% số trang có chữ) | Lớp chữ của PDF | Bộ tách tham chiếu viết riêng trong script | Tách cấu trúc, chủ yếu để phát hiện hồi quy | Không hẳn: cùng bộ quy tắc |
-| (C) OCR bản scan mẫu (`--ocr`) | `database/data/<ID>/source.pdf` qua OCR như khi người dùng tải lên | `database/data/<ID>/document.json` | **Toàn luồng: OCR + tách cấu trúc** | Có |
+| (C) OCR bản scan mẫu (`--ocr`) | `data/<ID>/source.pdf` qua OCR như khi người dùng tải lên | `data/<ID>/document.json` | **Toàn luồng: OCR + tách cấu trúc** | Có |
 
 (C) chỉ có ý nghĩa với văn bản mẫu mà `source.pdf` là ảnh scan. Hiện chỉ ND254_2026 (55 trang) đúng như vậy;
 `source.pdf` của ND255_2026 có sẵn lớp chữ nên (C) với ND255 thực chất là đọc lớp chữ.

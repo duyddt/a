@@ -1,8 +1,8 @@
 # ADR-001: Bản riêng của từng người nằm chung bảng `review_event`
 
 - **Trạng thái:** Đã chấp nhận (17/11/2026)
-- **Liên quan:** `database/migrations/009_review_tracks.sql`, `web_app/backend/app/services/review.py` (`fold_tracks`, `decide`),
-  `web_app/backend/app/services/db_catalog.py` (`get`, `record_review`)
+- **Liên quan:** `migrations/009_review_tracks.sql`, `app/services/review.py` (`fold_tracks`, `decide`),
+  `app/services/db_catalog.py` (`get`, `record_review`)
 
 ## Bối cảnh
 

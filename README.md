@@ -5,7 +5,7 @@ Hệ thống thẩm định dữ liệu pháp lý (*Human-in-the-loop*) thuộc 
 * **Bố cục:** một thanh trên cùng gồm tab chính theo vai trò (Việc của tôi / Việc phê duyệt / Tổng quan, Văn bản; Admin thêm Phân công, Thống kê, Tài khoản), ô tìm văn bản, menu tài khoản và nút sáng/tối. Trang chủ là danh sách việc của người đang đăng nhập; **Văn bản** là một bảng lọc theo chủ đề, trạng thái quy trình và chữ.
 * **Màn soát ba khung:** thanh văn bản (đường dẫn, số hiệu, trạng thái, người, tiến độ, nút của cả văn bản), rồi cây `Điều → Khoản → Điểm` | đơn vị đang soát | trang PDF gốc. Dải nút thẩm định dính ở đáy khung giữa, có **Duyệt & tiếp** (duyệt rồi sang đơn vị chưa soát kế tiếp) và phím tắt `J`/`K`/`A`/`E`/`F`. Các thanh chia kéo được bằng chuột hoặc phím ←/→ và được nhớ trên trình duyệt. Dưới 1100px cây thành lớp phủ (nút **Cấu trúc**); dưới 768px các khung xếp dọc.
 * **Khung PDF gốc:** Hiển thị ảnh trang PDF gốc sắc nét, tự động nhảy tới trang chứa đơn vị đang chọn, hỗ trợ phóng to/thu nhỏ và chuyển trang nhanh.
-* **Tô sáng vùng nội dung trên PDF:** Bấm một Điều/Khoản/Điểm trong cây, vùng nội dung tương ứng trên ảnh trang được tô vàng. Khung PDF mặc định "Vừa trang": cả trang nằm gọn trong khung, đúng tỉ lệ, không phải cuộn; đơn vị sang trang sau thì bấm số trang ở đầu khung. Bấm vào trang để phóng vừa chiều rộng ngay tại chỗ bấm. PDF có lớp chữ (PDF số hoặc đã OCR) được tô đúng từng dòng theo toạ độ ký tự. Trang scan hoặc ảnh chụp được tô đúng từng dòng theo toạ độ từ do Tesseract trả về: toạ độ lưu sẵn lúc nhập văn bản, hoặc nạp bằng lệnh `page-words`. Ảnh chụp tay được cân bằng độ sáng nền trước khi OCR. Chỉ khi trang chưa có toạ độ và service AI chưa chạy thì mới ước lượng theo bố cục đoạn văn (khung viền nét đứt, ghi rõ "ước lượng"). Cơ chế và kết quả kiểm thử: [`docs/scanned-page-highlight.md`](docs/scanned-page-highlight.md).
+* **Tô sáng vùng nội dung trên PDF:** Bấm một Điều/Khoản/Điểm trong cây, vùng nội dung tương ứng trên ảnh trang được tô vàng. Khung PDF mặc định "Vừa trang": cả trang nằm gọn trong khung, đúng tỉ lệ, không phải cuộn; đơn vị sang trang sau thì bấm số trang ở đầu khung. Bấm vào trang để phóng vừa chiều rộng ngay tại chỗ bấm. PDF có lớp chữ (PDF số hoặc đã OCR) được tô đúng từng dòng theo toạ độ ký tự. Trang scan hoặc ảnh chụp được tô đúng từng dòng theo toạ độ từ do Tesseract trả về: toạ độ lưu sẵn lúc nhập văn bản, hoặc nạp bằng lệnh `page-words`. Ảnh chụp tay được cân bằng độ sáng nền trước khi OCR. Chỉ khi trang chưa có toạ độ và máy không có Tesseract thì mới ước lượng theo bố cục đoạn văn (khung viền nét đứt, ghi rõ "ước lượng"). Cơ chế và kết quả kiểm thử: [`docs/scanned-page-highlight.md`](docs/scanned-page-highlight.md).
 * **Giao diện sáng/tối:** nút mặt trời/mặt trăng ở góc phải thanh trên cùng; lựa chọn được nhớ trên trình duyệt, chưa chọn thì theo giao diện của hệ điều hành.
 * **Chế độ sửa tập trung:** Bấm **Sửa chữ** thì màn hình chỉ còn hai thứ:
   - trang PDF scan, có vùng tô của mục đang sửa;
@@ -16,14 +16,7 @@ Hệ thống thẩm định dữ liệu pháp lý (*Human-in-the-loop*) thuộc 
 * **Thang đo độ chính xác khoa học:** Đánh giá tự động trên tập nhãn chuẩn đã duyệt (*Ground Truth*) theo chuẩn quốc tế UNLV/ICDAR (**CER/CAR**, **WER/WAR**) kết hợp chỉ số chuyên biệt cho văn bản pháp luật (**UEM**, **SFI**, **Composite Score**).
 * **Quản lý Tài khoản, Phân quyền & Lưu tiến trình cá nhân:** Đăng nhập có mật khẩu (`PBKDF2-HMAC-SHA256`). Mọi trang (kể cả `/docs`) đều cần đăng nhập, không có trang đăng ký: chỉ **Admin tạo tài khoản**. Có ba vai trò: Admin, Người phê duyệt, Người chỉnh sửa. Hệ thống tự lưu vị trí đơn vị và trang đang duyệt của từng tài khoản, nên khi tắt máy mở lại sẽ nhảy thẳng đến tiến độ hiện tại.
 
-**Công nghệ:** Python, FastAPI, PostgreSQL (`psycopg` 3 + `psycopg_pool`), Jinja2, HTMX (tích hợp sẵn `/static/htmx.min.js` chạy offline) và `pypdfium2`. Phần AI (OCR Tesseract 5 LSTM, tách cấu trúc văn bản) là một **service riêng** (`ai_services/document_ai`), web app gọi qua HTTP. Mô tả nền tảng, model và ngôn ngữ: [`docs/Nen_tang_cong_nghe_va_AI.docx`](docs/Nen_tang_cong_nghe_va_AI.docx).
-
-**Kiến trúc:** 3 service. Lý do tách: [`docs/adr-002-tach-service-ai.md`](docs/adr-002-tach-service-ai.md). Đưa lên server: [`deploy/README.md`](deploy/README.md).
-
-```text
-trình duyệt ──> web (web_app/: backend FastAPI + frontend Jinja/HTMX) ──> db (PostgreSQL 16)
-                                     └──HTTP──> ai (ai_services/document_ai: OCR + tách Điều/Khoản/Điểm)
-```
+**Công nghệ:** Python, FastAPI, PostgreSQL (`psycopg` 3 + `psycopg_pool`), Jinja2, HTMX (tích hợp sẵn `/static/htmx.min.js` chạy offline) và `pypdfium2`.
 
 ---
 
@@ -34,18 +27,17 @@ Chỉ cần cài **Docker Desktop** (Windows/macOS) hoặc Docker Engine + Compo
 ```powershell
 Copy-Item .env.example .env        # macOS/Linux: cp .env.example .env
 # Mở .env, đặt POSTGRES_PASSWORD (và ADMIN_PASSWORD nếu muốn tự chọn mật khẩu admin). File .env không đưa lên Git.
-docker compose up --build -d      # 3 container: db, ai, web
-docker compose logs web            # xem log khởi động
+docker compose up --build -d
+docker compose logs api            # xem log khởi động
 ```
 
 Mở <http://127.0.0.1:8080>. Lần đầu khởi động, ứng dụng tự chạy các file migration (`001` đến `010`), tạo tài khoản `admin` (xem mục Đăng nhập & bảo mật) và nhập các văn bản trong thư mục `./data`. Khi khởi động lại, văn bản có cùng mã băm SHA-256 được bỏ qua để không tạo bản trùng.
 
 * REST API và tài liệu thử trực tiếp: <http://127.0.0.1:8080/docs> (cần đăng nhập).
-* Đăng nhập quản trị: tài khoản `admin`, mật khẩu là `ADMIN_PASSWORD` trong `.env`; để trống thì xem mật khẩu sinh ngẫu nhiên bằng `docker compose exec web cat /storage/initial_admin_password.txt`.
+* Đăng nhập quản trị: tài khoản `admin`, mật khẩu là `ADMIN_PASSWORD` trong `.env`; để trống thì xem mật khẩu sinh ngẫu nhiên bằng `docker compose exec api cat /storage/initial_admin_password.txt`.
 * Cổng 8080 đã bị chiếm: đặt `APP_PORT=8090` trong `.env`. Cho máy khác trong mạng LAN truy cập: `APP_BIND=0.0.0.0`.
-* Nâng cấp từ bản cũ (container từng chạy bằng root) mà gặp lỗi ghi `/storage`: `docker compose run --rm --user root web chown -R 1000:1000 /storage`.
+* Nâng cấp từ bản cũ (container từng chạy bằng root) mà gặp lỗi ghi `/storage`: `docker compose run --rm --user root api chown -R 1000:1000 /storage`.
 * Xóa sạch dữ liệu để khởi tạo lại từ đầu: `docker compose down -v`.
-* Chỉ `web` mở cổng; `db` và `ai` chỉ nằm trong mạng nội bộ của compose. Đưa lên server (HTTPS, sao lưu, cập nhật): [`deploy/README.md`](deploy/README.md).
 
 ---
 
@@ -56,23 +48,9 @@ Yêu cầu Python 3.12 trở lên. Ứng dụng tự đọc file `.env` ở thư
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1           # macOS/Linux: source .venv/bin/activate
-pip install -r requirements-dev.txt    # thư viện của web app, service AI và bộ test
+pip install -r requirements.txt
 Copy-Item .env.example .env            # sửa POSTGRES_PASSWORD / POSTGRES_HOST hoặc DATABASE_URL
-
-# Cửa sổ 1: web app (cổng 8080)
-$env:PYTHONPATH = "web_app/backend;shared"          # macOS/Linux: export PYTHONPATH=web_app/backend:shared
 python -m uvicorn app.main:app --port 8080
-
-# Cửa sổ 2 (chỉ cần khi tải lên PDF không kèm document.json): service AI (cổng 8001)
-$env:PYTHONPATH = "ai_services/document_ai;shared"  # macOS/Linux: export PYTHONPATH=ai_services/document_ai:shared
-python -m uvicorn document_ai.main:app --port 8001
-```
-
-Máy không cài Tesseract thì chạy service AI bằng Docker. Image đã có Tesseract tiếng Việt:
-
-```powershell
-docker build -f ai_services/document_ai/Dockerfile -t document-ai .
-docker run -d --name document-ai -p 127.0.0.1:8001:8001 document-ai
 ```
 
 Mở <http://127.0.0.1:8080> và đăng nhập `admin`. Không đặt `ADMIN_PASSWORD` thì mật khẩu sinh ngẫu nhiên nằm trong `storage/initial_admin_password.txt` (đường dẫn cũng ghi ở log khởi động).
@@ -90,15 +68,15 @@ docker run -d --name review-db -e POSTGRES_USER=review -e POSTGRES_PASSWORD=<m�
 app chép PDF từ PostgreSQL ra đó và dựng ảnh đúng những trang được xem. Xóa bộ đệm không mất dữ liệu; lần xem sau tự dựng
 lại. Thư mục này còn giữ khóa ký phiên tự sinh (`.secret_key`, xem mục 3); xóa khóa thì mọi người phải đăng nhập lại.
 
-Đặt `AUTO_IMPORT_DIR=database/data` trong `.env` nếu muốn tự nhập các văn bản trong `database/data/` khi khởi động. Nếu PostgreSQL chưa chạy hoặc sai mật khẩu, sau `DB_CONNECT_TIMEOUT` giây (mặc định 10) ứng dụng vẫn khởi động ở **chế độ chỉ xem** và hiện cảnh báo trên trang danh sách thay vì dừng hẳn.
+Đặt `AUTO_IMPORT_DIR=data` trong `.env` nếu muốn tự nhập các văn bản trong `data/` khi khởi động. Nếu PostgreSQL chưa chạy hoặc sai mật khẩu, sau `DB_CONNECT_TIMEOUT` giây (mặc định 10) ứng dụng vẫn khởi động ở **chế độ chỉ xem** và hiện cảnh báo trên trang danh sách thay vì dừng hẳn.
 
 ### Chế độ xem nhanh (thư mục file, không cần PostgreSQL)
 
-Bỏ trống cả `DATABASE_URL` và `POSTGRES_HOST`: ứng dụng đọc trực tiếp từ `database/data/<document_id>/{source.pdf,document.json}`. Ở chế độ này người dùng xem được cây cấu trúc và ảnh trang PDF nhưng không lưu được thao tác thẩm định; tài khoản chỉ nằm trong bộ nhớ (mất khi tắt app).
+Bỏ trống cả `DATABASE_URL` và `POSTGRES_HOST`: ứng dụng đọc trực tiếp từ `data/<document_id>/{source.pdf,document.json}`. Ở chế độ này người dùng xem được cây cấu trúc và ảnh trang PDF nhưng không lưu được thao tác thẩm định; tài khoản chỉ nằm trong bộ nhớ (mất khi tắt app).
 
 ### Công cụ tùy chọn
 
-**Service AI** (`ai_services/document_ai`, xem [`ai_services/README.md`](ai_services/README.md)) chỉ cần khi tải lên PDF **không kèm `document.json`** và không trùng tệp mẫu trong `database/data/`. Web app gọi nó ở `AI_SERVICE_URL` (mặc định `http://127.0.0.1:8001`). Image Docker của service AI đã cài sẵn Tesseract kèm gói tiếng Việt. Chạy service AI trực tiếp trên máy thì cài chương trình Tesseract OCR có gói `vie` (trên Windows service tự tìm `C:\Program Files\Tesseract-OCR\tesseract.exe`), hoặc đặt `GEMINI_API_KEY` cho service AI. Service AI không chạy thì tải lên PDF như vậy bị **từ chối kèm lý do** ("Service AI chưa sẵn sàng"); mọi tính năng còn lại của web app vẫn chạy bình thường.
+**OCR** chỉ cần khi tải lên PDF **scan mới** (không có lớp chữ và không trùng tệp mẫu trong `data/`). Docker image đã cài sẵn Tesseract kèm gói tiếng Việt. Chạy trực tiếp trên máy thì cài chương trình Tesseract OCR có gói `vie` (`pytesseract` đã nằm trong `requirements.txt`; trên Windows app tự tìm `C:\Program Files\Tesseract-OCR\tesseract.exe`), hoặc đặt `GEMINI_API_KEY` trong `.env`. Không có OCR thì PDF scan bị **từ chối kèm lý do**; các tính năng còn lại vẫn chạy bình thường.
 
 ---
 
@@ -142,8 +120,8 @@ Bỏ trống cả `DATABASE_URL` và `POSTGRES_HOST`: ứng dụng đọc trực
   - Mỗi bước tô sáng một vùng của màn hình, bước chọn theo vai trò của tài khoản.
   - Ở màn soát có hai bước thực hành (nhấn **J**, nhấn **F**): hướng dẫn chỉ sang bước sau khi người dùng làm đúng thao tác.
   - Phím **?** mở bảng phím tắt ở mọi màn hình.
-  - Mã nằm ở `web_app/frontend/static/tour.js`, nội dung ở `web_app/frontend/static/tours.json`.
-- **Trang hướng dẫn đầy đủ** `/help` (`web_app/frontend/static/guide/`), mở được không cần đăng nhập. Mở trực tiếp tệp
+  - Mã nằm ở `app/static/tour.js`, nội dung ở `app/static/tours.json`.
+- **Trang hướng dẫn đầy đủ** `/help` (`app/static/guide/`), mở được không cần đăng nhập. Mở trực tiếp tệp
   `index.html` thì không cần chạy app. Trang gồm:
   - vai trò;
   - sơ đồ quy trình bấm được;
@@ -153,7 +131,7 @@ Bỏ trống cả `DATABASE_URL` và `POSTGRES_HOST`: ứng dụng đọc trực
   - quản trị;
   - câu hỏi thường gặp.
 
-  Cách chụp lại ảnh khi giao diện đổi: `web_app/frontend/static/guide/README.md`.
+  Cách chụp lại ảnh khi giao diện đổi: `app/static/guide/README.md`.
 
 **Trang chủ theo vai trò (`/`).** Cần PostgreSQL; chế độ thư mục file chuyển thẳng sang trang Văn bản.
 
@@ -242,7 +220,7 @@ giữa.
 | Đã phê duyệt | Người phê duyệt hoặc Admin đã Hoàn tất |
 
 Lịch sử phân công nằm trong bảng `workflow_event`, cũng chỉ ghi thêm. Trạng thái luôn tính lại từ lịch sử
-(`web_app/backend/app/services/workflow.py`). Quyền thao tác được kiểm tra trong cùng giao dịch với thao tác thẩm định: thao tác thẩm
+(`app/services/workflow.py`). Quyền thao tác được kiểm tra trong cùng giao dịch với thao tác thẩm định: thao tác thẩm
 định giữ khóa chia sẻ theo văn bản, còn Hoàn thành / Trả lại / Hoàn tất giữ khóa độc quyền. Vì vậy một thao tác không
 thể lọt vào giữa lúc kiểm tra quyền và lúc ghi.
 
@@ -259,7 +237,7 @@ Trang **Thống kê (`/admin/stats`)**, lọc được theo chủ đề:
 * **Theo văn bản:** trạng thái, từng người chỉnh sửa (màu của họ, ✓ nếu đã Hoàn thành, số đơn vị đã xử lý), người phê
   duyệt, % đơn vị đã duyệt trên bản chốt.
 
-Cách tính nằm trong `web_app/backend/app/services/stats.py`; cùng số liệu có ở `GET /api/stats`.
+Cách tính nằm trong `app/services/stats.py`; cùng số liệu có ở `GET /api/stats`.
 
 ### Bản riêng của từng người
 
@@ -320,15 +298,14 @@ nhập ghi thẳng vào PostgreSQL, kể cả PDF gốc; không ghi gì ra đĩa
 **Qua dòng lệnh (CLI):**
 
 ```powershell
-$env:PYTHONPATH = "web_app/backend;shared"   # chạy từ thư mục gốc dự án, như mục 2
-python -m app.cli import --pdf database/data/ND254_2026/source.pdf --json database/data/ND254_2026/document.json
-python -m app.cli import-dir database/data/ND254_2026
+python -m app.cli import --pdf data/ND254_2026/source.pdf --json data/ND254_2026/document.json
+python -m app.cli import-dir data/ND254_2026
 python -m app.cli import-all data
 python -m app.cli import-pdfs ../data/sources    # mọi PDF trong thư mục và thư mục con, không cần document.json
 python -m app.cli page-words                    # OCR toạ độ từ cho trang scan chưa có (để tô vàng đúng dòng)
 ```
 
-`page-words` dành cho văn bản nhập trước khi có bảng `page_words`, hoặc nhập kèm `document.json`: nhập PDF scan không kèm JSON thì toạ độ đã được lưu ngay lúc OCR. Lệnh chỉ OCR trang không có lớp chữ và chưa có toạ độ, dừng giữa chừng thì lần sau làm tiếp. Thêm `--document ND254_2026` để làm riêng một văn bản, `--workers N` để đặt số trang gửi service AI trong một lần (mặc định 8), `--force` để OCR lại. Cần service AI đang chạy (`AI_SERVICE_URL`); OCR do service AI làm nên máy chạy lệnh không cần Tesseract.
+`page-words` dành cho văn bản nhập trước khi có bảng `page_words`, hoặc nhập kèm `document.json`: nhập PDF scan không kèm JSON thì toạ độ đã được lưu ngay lúc OCR. Lệnh chỉ OCR trang không có lớp chữ và chưa có toạ độ, dừng giữa chừng thì lần sau làm tiếp. Thêm `--document ND254_2026` để làm riêng một văn bản, `--workers N` để đặt số trang OCR cùng lúc, `--force` để OCR lại. Cần Tesseract `vie`; máy không có thì chạy trong Docker image của dự án như ví dụ nhập PDF scan bên dưới, thay `import-pdfs /dataset` bằng `page-words`.
 
 *(Thêm cờ `--replace` nếu muốn ghi đè văn bản đã có cùng `document_id` nhưng khác nội dung).*
 
@@ -356,24 +333,32 @@ python -m app.cli page-words                    # OCR toạ độ từ cho trang
 Vì văn bản đã có thì không phải tách lại, chạy `import-pdfs ../data/sources` trên một DB đã nhập đủ chỉ mất vài giây và chỉ
 gán thư mục.
 
-**Nhập PDF scan** (máy không cài Tesseract): OCR do service AI làm, nên chỉ cần service AI đang chạy (ví dụ container
-`document-ai` ở mục 2) rồi chạy lệnh `import-pdfs` như trên. Đang chạy bằng Docker Compose (mục 1) thì:
-`docker compose run --rm -v "$(Resolve-Path ..\data\sources):/dataset:ro" web python -m app.cli import-pdfs /dataset`.
+**Nhập PDF scan bằng Docker** (máy không cài Tesseract). Image của dự án đã có Tesseract tiếng Việt. Ví dụ dưới đây dùng
+chung mạng với container PostgreSQL tên `review-db` (mục 2), chỉ gắn thư mục ở chế độ đọc:
+
+```powershell
+docker build -t review-app .
+docker run --rm --network container:review-db -e OCR_WORKERS=4 `
+  -e DATABASE_URL=postgresql://review:<mật_khẩu>@127.0.0.1:5432/review `
+  -v "$(Resolve-Path ..\data\sources):/dataset:ro" review-app python -m app.cli import-pdfs /dataset
+```
+
+Đang chạy bằng Docker Compose (mục 1) thì chỉ cần
+`docker compose run --rm -v "$(Resolve-Path ..\data\sources):/dataset:ro" api python -m app.cli import-pdfs /dataset`.
 
 **Qua REST API** (chỉ Admin):
 
 ```powershell
-curl.exe -u admin:<mật_khẩu> -F "pdf=@database/data/ND254_2026/source.pdf" -F "document=@database/data/ND254_2026/document.json" http://127.0.0.1:8080/api/documents
+curl.exe -u admin:<mật_khẩu> -F "pdf=@data/ND254_2026/source.pdf" -F "document=@data/ND254_2026/document.json" http://127.0.0.1:8080/api/documents
 ```
 
-**Chỉ tải lên PDF, không kèm `document.json`** (nút tải lên trên giao diện, hoặc API bỏ trống `document`). Hệ thống tự dựng
-`document.json` (web app: `web_app/backend/app/services/pdf_parser.py`; service AI: `ai_services/document_ai/document_ai/pipeline.py`):
+**Chỉ tải lên PDF, không kèm `document.json`** (nút tải lên trên giao diện, hoặc API bỏ trống `document`). App tự dựng
+`document.json` (`app/services/pdf_parser.py`):
 
-1. PDF trùng **từng byte** (SHA-256) với `source.pdf` của một văn bản mẫu trong `database/data/` thì web app dùng `document.json` đã
-   soát của văn bản đó, không gọi service AI.
-2. Ngược lại, web app gửi PDF tới service AI (`POST /v1/documents/extract`). Service AI đọc lớp chữ từng trang; trang không có
-   chữ thì OCR bằng Tesseract `vie` (hoặc Gemini nếu có `GEMINI_API_KEY`), rồi trả `document.json` kèm toạ độ từng từ.
-3. `document_ai/legal_parser.py` tách cấu trúc **trên cả văn bản**, nên Điều/Khoản trải qua nhiều trang vẫn liền mạch:
+1. PDF trùng **từng byte** (SHA-256) với `source.pdf` của một văn bản mẫu trong `data/` thì dùng `document.json` đã soát của
+   văn bản đó.
+2. Ngược lại, app đọc lớp chữ từng trang. Trang không có chữ thì OCR, nếu có Tesseract `vie` hoặc `GEMINI_API_KEY`.
+3. `app/services/legal_parser.py` tách cấu trúc **trên cả văn bản**, nên Điều/Khoản trải qua nhiều trang vẫn liền mạch:
    - bỏ tiêu đề trang Công báo, số trang, tên Chương/Mục và khối ký ban hành;
    - không tách cấu trúc bên trong phần trích dẫn “…” và trong hàng của biểu mẫu. Ngoặc mở giữa câu mà không đóng
      (OCR hay chèn dấu ngoặc lạ) thì hết hiệu lực sau vài dòng hoặc khi gặp đúng Điều/Khoản/Điểm kế tiếp;
@@ -388,12 +373,11 @@ curl.exe -u admin:<mật_khẩu> -F "pdf=@database/data/ND254_2026/source.pdf" -
 5. Không đọc được chữ nào (PDF scan khi chưa có OCR) thì từ chối nhập và nêu lý do. Không tạo đơn vị giữ chỗ.
 
 **Tốc độ OCR.** Tesseract chỉ chạy trên CPU và mỗi trang chỉ dùng một nhân: đọc một trang 200 DPI mất khoảng 2,5 giây.
-Service AI OCR nhiều trang cùng lúc, số trang đặt bằng `OCR_WORKERS` (mặc định `min(4, số nhân CPU)`). Đo trong Docker trên
-máy 16 nhân: 1 luồng 2,46 giây/trang, 4 luồng 0,77 giây/trang, 8 luồng 0,59 giây/trang. Mỗi ảnh trang đang chờ OCR chiếm
-khoảng 12 MB RAM; service chỉ dựng trước tối đa 2 × `OCR_WORKERS` ảnh. Request tải lên vẫn chờ OCR xong, nên với văn bản
-scan dài, dùng `import-pdfs` sẽ tiện hơn. Tách OCR ra service riêng làm tốc độ và độ mượt thay đổi thế nào (đo trước và
-sau): [`docs/bao-cao-hieu-nang-tach-service-ai.md`](docs/bao-cao-hieu-nang-tach-service-ai.md). Muốn OCR trên GPU thì phải
-đổi sang bộ OCR khác trong service AI (chưa làm), vì Tesseract không dùng được GPU.
+App OCR nhiều trang cùng lúc, số trang đặt bằng `OCR_WORKERS` (mặc định `min(4, số nhân CPU)`). Đo trong Docker trên máy
+16 nhân: 1 luồng 2,46 giây/trang, 4 luồng 0,77 giây/trang, 8 luồng 0,59 giây/trang. Mỗi ảnh trang đang chờ OCR chiếm
+khoảng 12 MB RAM; app chỉ dựng trước tối đa 2 × `OCR_WORKERS` ảnh. OCR vẫn chạy ngay trong request tải lên, nên với văn
+bản scan dài, dùng `import-pdfs` sẽ tiện hơn. Muốn OCR trên GPU thì phải đổi sang bộ OCR khác (chưa làm), vì Tesseract
+không dùng được GPU.
 
 Độ chính xác đo được của luồng này: [`docs/dataset-test-report.md`](docs/dataset-test-report.md), mục 4.
 
@@ -424,92 +408,76 @@ sau): [`docs/bao-cao-hieu-nang-tach-service-ai.md`](docs/bao-cao-hieu-nang-tach-
 ## 8. Cấu trúc thư mục dự án
 
 ```text
-LawProject/
-├── docker-compose.yml             # 3 service: db (PostgreSQL 16), web (cổng 8080), ai (chỉ trong mạng nội bộ)
-├── .env.example, pytest.ini, requirements-dev.txt
-├── web_app/                       # WEB APP
-│   ├── backend/                   # FastAPI: route web + /api, xác thực, nghiệp vụ, truy cập DB
-│   │   ├── Dockerfile, requirements.txt   # image không có OCR / thư viện AI
-│   │   ├── app/
-│   │   │   ├── main.py            # FastAPI app, routes giao diện (trang chủ theo vai trò, Văn bản, màn soát) & xác thực RBAC
-│   │   │   ├── web_auth.py        # Xác định người dùng (cookie phiên / HTTP Basic), chặn open redirect
-│   │   │   ├── api.py, schemas.py # REST API JSON (/api) và Pydantic schemas (/docs)
-│   │   │   ├── config.py, db.py   # Cấu hình (.env + biến môi trường), connection pool & auto-migration
-│   │   │   ├── repository.py      # Toàn bộ truy vấn SQL thuần (psycopg 3)
-│   │   │   ├── cli.py             # Dòng lệnh: import / import-dir / import-all / import-pdfs / page-words
-│   │   │   ├── clients/ai_client.py  # Gọi service AI qua HTTP (AI_SERVICE_URL, AI_SERVICE_TOKEN, nhớ /health 30 giây)
-│   │   │   └── services/
-│   │   │       ├── auth.py        # Băm mật khẩu PBKDF2-HMAC-SHA256, token phiên có hạn, khóa ký, giới hạn đăng nhập sai
-│   │   │       ├── accounts.py    # Tài khoản, phân quyền, admin khởi tạo, vị trí đang soát
-│   │   │       ├── review.py      # Luật thẩm định, bản riêng từng người, Visual Diff, thang đo CER/WER/UEM/SFI, xuất JSON
-│   │   │       ├── workflow.py    # Quy trình phân công → Hoàn thành → phê duyệt (trạng thái tính từ lịch sử)
-│   │   │       ├── stats.py       # Thống kê tiến độ từng người / từng văn bản cho Admin
-│   │   │       ├── importer.py    # Kiểm tra đầu vào, SHA-256 hash, lưu đơn vị + PDF gốc vào PostgreSQL
-│   │   │       ├── pdf_parser.py  # Chỉ tải lên PDF: khớp văn bản mẫu, không thì gọi service AI
-│   │   │       ├── categories.py  # Thư mục chủ đề: tên thư mục "I. …", thứ tự La Mã, đọc tệp danh mục .xlsx, gom văn bản
-│   │   │       ├── highlight.py   # Vùng tô vàng của đơn vị trên ảnh trang (so khớp tuần tự trên tầng chữ)
-│   │   │       ├── page_words.py  # Lưu / nạp toạ độ từng từ OCR; trang chưa có thì hỏi service AI
-│   │   │       ├── db_catalog.py  # Nguồn dữ liệu PostgreSQL (chép PDF ra bộ đệm khi cần)
-│   │   │       ├── store.py       # Nguồn dữ liệu chế độ thư mục file
-│   │   │       └── tree.py, views.py, render_pdf.py, models.py
-│   │   └── tests/                 # pytest của web app (gọi service AI thật chạy trong tiến trình test)
-│   └── frontend/
-│       ├── templates/             # Giao diện Jinja2 (login, home, library, review, admin_users, admin_assign, admin_stats, partials/)
-│       └── static/                # style.css (token màu), shell.js, viewer.js, tour.js + tours.json, guide/ (trang /help), icons.svg, fonts/, htmx.min.js
-├── ai_services/                   # SERVICE AI (đứng riêng, web app chỉ gọi tới) — xem ai_services/README.md
-│   └── document_ai/
-│       ├── Dockerfile, requirements.txt   # có Tesseract 5 + model tiếng Việt
-│       ├── document_ai/
-│       │   ├── main.py            # API: GET /health, POST /v1/documents/extract, POST /v1/pages/words
-│       │   ├── pipeline.py        # Lớp chữ PDF → OCR song song → document.json
-│       │   ├── legal_parser.py    # Tách Điều → Khoản → Điểm trên cả văn bản và đọc siêu dữ liệu
-│       │   └── ocr/               # tesseract.py (LSTM, vie), gemini.py (tùy chọn), preprocess.py, words.py
-│       └── tests/
-├── shared/legal_contracts/        # Model LegalDocument, LegalUnit, quy ước mã văn bản / tên tệp (cả hai service dùng)
-├── database/                      # CƠ SỞ DỮ LIỆU: script SQL + dữ liệu mẫu
-│   ├── create_database.sql        # Tạo role + database (chạy bằng tài khoản postgres)
-│   ├── schema.sql                 # Toàn bộ schema (sinh từ migrations/ bằng scripts/build_schema_sql.py)
-│   ├── migrations/001…010_*.sql   # Web app tự chạy khi khởi động
-│   ├── data/ND254_2026/, ND255_2026/  # Văn bản mẫu (source.pdf, document.json, ocr_pages/): nhập vào DB, so khớp PDF tải lên
-│   └── README.md
-├── deploy/
-│   ├── nginx/review.conf          # Reverse proxy HTTPS
-│   └── README.md                  # Hướng dẫn đưa lên server
+review_app/
+├── docker-compose.yml, Dockerfile, .env.example
+├── migrations/
+│   ├── 001_init.sql               # Bảng document, legal_unit
+│   ├── 002_review.sql             # Bảng review_event (chỉ ghi thêm, trigger chặn UPDATE/DELETE)
+│   ├── 003_accounts.sql           # Bảng reviewer_account & reviewer_progress (lưu tiến trình)
+│   ├── 004_auth_roles.sql         # Phân quyền role ('admin', 'reviewer', 'viewer') & is_approved
+│   ├── 005_document_pdf.sql       # PDF gốc của từng văn bản (PostgreSQL là nơi lưu duy nhất)
+│   ├── 006_category.sql           # Thư mục chủ đề (category) và văn bản trong từng thư mục (document_category)
+│   ├── 007_roles.sql              # Ba vai trò admin / approver / reviewer (bỏ viewer)
+│   ├── 008_page_words.sql         # Toạ độ từng từ OCR của trang scan (để tô vàng đúng dòng)
+│   ├── 009_review_tracks.sql      # Bản riêng của từng người (cột track) và thao tác Chọn bản (adopt)
+│   └── 010_workflow.sql           # Phân công, Hoàn thành, Trả lại, Hoàn tất phê duyệt (bảng workflow_event, chỉ ghi thêm)
+├── app/
+│   ├── main.py                    # FastAPI app, routes giao diện (trang chủ theo vai trò, Văn bản, màn soát) & xác thực RBAC
+│   ├── web_auth.py                # Xác định người dùng (cookie phiên / HTTP Basic), chặn open redirect
+│   ├── api.py, schemas.py         # REST API JSON (/api) và Pydantic schemas (/docs)
+│   ├── config.py, db.py           # Cấu hình (.env + biến môi trường), connection pool & auto-migration
+│   ├── repository.py              # Toàn bộ truy vấn SQL thuần (psycopg 3)
+│   ├── cli.py                     # Dòng lệnh: import / import-dir / import-all / import-pdfs / page-words
+│   ├── contracts/                 # Model LegalDocument, LegalUnit & quy ước định danh
+│   ├── services/
+│   │   ├── auth.py                # Băm mật khẩu PBKDF2-HMAC-SHA256, token phiên có hạn, khóa ký, giới hạn đăng nhập sai
+│   │   ├── accounts.py            # Tài khoản, phân quyền, admin khởi tạo, vị trí đang soát
+│   │   ├── review.py              # Luật thẩm định, bản riêng từng người, Visual Diff, thang đo CER/WER/UEM/SFI, xuất JSON
+│   │   ├── workflow.py            # Quy trình phân công → Hoàn thành → phê duyệt (trạng thái tính từ lịch sử)
+│   │   ├── stats.py               # Thống kê tiến độ từng người / từng văn bản cho Admin
+│   │   ├── importer.py            # Kiểm tra đầu vào, SHA-256 hash, lưu đơn vị + PDF gốc vào PostgreSQL
+│   │   ├── pdf_parser.py          # Chỉ tải lên PDF: khớp văn bản mẫu, đọc lớp chữ / OCR song song, dựng document.json
+│   │   ├── legal_parser.py        # Tách Điều → Khoản → Điểm trên cả văn bản và đọc siêu dữ liệu
+│   │   ├── categories.py          # Thư mục chủ đề: tên thư mục "I. …", thứ tự La Mã, đọc tệp danh mục .xlsx, gom văn bản
+│   │   ├── highlight.py           # Vùng tô vàng của đơn vị trên ảnh trang (so khớp tuần tự trên tầng chữ)
+│   │   ├── page_words.py          # Toạ độ từng từ OCR (Tesseract), cân bằng sáng ảnh chụp, lưu / nạp sẵn
+│   │   ├── db_catalog.py          # Nguồn dữ liệu PostgreSQL (chép PDF ra bộ đệm khi cần)
+│   │   ├── store.py               # Nguồn dữ liệu chế độ thư mục file
+│   │   └── tree.py, views.py, render_pdf.py, models.py
+│   ├── templates/                 # Giao diện Jinja2 (login, home, library, review, admin_users, admin_assign, admin_stats, partials/)
+│   └── static/                    # style.css (bố cục, token màu), shell.js (thanh chia, bảng, lọc cây, hộp thoại), viewer.js (khung PDF), tour.js + tours.json (hướng dẫn từng bước), guide/ (trang /help), icons.svg (Fluent), fonts/ (Source Sans 3, Literata, Roboto Mono tự host, OFL), htmx.min.js
+├── data/ND254_2026/, ND255_2026/  # Văn bản mẫu: Nghị định 254/2026/NĐ-CP và 255/2026/NĐ-CP (source.pdf, document.json, ocr_pages/)
 ├── docs/
-│   ├── Nen_tang_cong_nghe_va_AI.docx  # Nền tảng, ngôn ngữ, model học máy / học sâu đang dùng
-│   ├── adr-002-tach-service-ai.md     # Quyết định tách service AI
-│   ├── bao-cao-hieu-nang-tach-service-ai.md  # Đo tốc độ / độ mượt trước và sau khi tách
 │   ├── ocr-accuracy.md            # Cơ chế đo độ chính xác OCR và tách cấu trúc
 │   ├── dataset-test-report.md     # Báo cáo kiểm thử trên bộ 67 PDF (lỗi L1–L13)
 │   ├── scanned-page-highlight.md  # Tô vàng đúng vùng trên bản scan và ảnh chụp
 │   └── adr-001-per-user-versions.md  # Bản riêng của từng người trong bảng review_event
-└── scripts/
-    ├── build_schema_sql.py        # Sinh database/schema.sql từ database/migrations/ (--check để kiểm tra)
-    ├── build_icons.py             # Dựng lại web_app/frontend/static/icons.svg từ Fluent System Icons
-    ├── build_guide_exercises.py   # Cắt ảnh vùng PDF cho bài tập của trang hướng dẫn
-    ├── build_legal_document.py    # Script dựng document.json từ ocr_pages/*.txt
-    ├── evaluate_dataset_accuracy.py  # Đo độ chính xác luồng nhập PDF trên cả bộ dữ liệu (docs/ocr-accuracy.md, mục 7)
-    ├── make_sample_pdf.py         # Script tạo PDF mẫu cho kiểm thử
-    └── prepare_nd255.py           # Dựng ocr_pages/ và document.json cho ND255_2026 theo cấu trúc ND254_2026
+├── scripts/
+│   ├── build_icons.py             # Dựng lại app/static/icons.svg từ Fluent System Icons (chạy khi thêm icon)
+│   ├── build_guide_exercises.py   # Cắt ảnh vùng PDF cho bài tập của trang hướng dẫn (app/static/guide/img/ex-*.webp)
+│   ├── build_legal_document.py    # Script dựng document.json từ ocr_pages/*.txt
+│   ├── evaluate_dataset_accuracy.py  # Đo độ chính xác luồng nhập PDF trên cả bộ dữ liệu (docs/ocr-accuracy.md, mục 7)
+│   ├── make_sample_pdf.py         # Script tạo PDF mẫu cho kiểm thử
+│   └── prepare_nd255.py           # Dựng ocr_pages/ và document.json cho ND255_2026 theo cấu trúc ND254_2026
+└── tests/                         # Bộ kiểm thử tự động pytest
+
 ```
 
 ---
 
 ## 9. Kiểm thử (Testing)
 
-Chạy toàn bộ các bài kiểm thử của web app và service AI (không yêu cầu DB, không cần Tesseract; `pytest.ini` đã đặt
-đường dẫn các package):
+Chạy toàn bộ các bài kiểm thử đơn vị và kiểm thử route (không yêu cầu DB):
 
 ```powershell
 python -m pytest
+
 ```
 
-Test của service AI nằm ở `ai_services/document_ai/tests` (API, OCR, tách cấu trúc: lỗi L1–L13). Test của web app nằm ở
-`web_app/backend/tests`; luồng tải PDF chạy service AI thật ngay trong tiến trình test (OCR giả), nên kiểm tra được cả hợp
-đồng HTTP giữa hai bên. Trong thư mục đó, `tests/test_workflow.py` và `tests/test_stats.py` kiểm tra luật quy trình (ai được làm gì ở trạng thái nào) và cách tính
+`tests/test_workflow.py` và `tests/test_stats.py` kiểm tra luật quy trình (ai được làm gì ở trạng thái nào) và cách tính
 thống kê mà không cần DB; luồng đầy đủ qua API và trang web nằm trong `tests/test_db_import.py`.
 `tests/test_security.py` là bộ test hồi quy cho các lỗi bảo mật đã sửa (giả mạo cookie, path traversal khi xóa, open redirect, mật khẩu mặc định...).
-`tests/test_pdf_parser.py` kiểm tra luồng *chỉ tải lên PDF* phía web app (khớp văn bản mẫu, gọi service AI, service AI tắt) và hàm khoảng cách của thang đo. `tests/test_schema_sql.py` kiểm tra `database/schema.sql` cho ra đúng schema của các migration.
+`tests/test_pdf_parser.py` là bộ test hồi quy cho luồng *chỉ tải lên PDF* và hàm khoảng cách của thang đo (lỗi L1–L13 trong `docs/dataset-test-report.md`).
 
 Để chạy thêm bộ kiểm thử tích hợp trên PostgreSQL thật (`tests/test_db_import.py`), trỏ biến `TEST_DATABASE_URL` vào một database dành riêng cho việc test (lưu ý: test sẽ xóa các bảng trong DB đó để kiểm tra lại từ đầu). Ví dụ dùng một container tạm ở cổng riêng:
 
